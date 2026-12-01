@@ -42,6 +42,10 @@ const CANONICAL = {
   'Docker': [],
   'Kubernetes': ['k8s'],
   'CI/CD': ['cicd', 'ci cd', 'continuous integration'],
+  'GitHub Actions': ['github action'],
+  'Tailwind CSS': ['tailwind', 'tailwindcss'],
+  'Gradle': [],
+  'Zustand': [],
   'Linux': [],
   'AWS': ['amazon web services'],
   'GCP': ['google cloud', 'google cloud platform'],
@@ -59,4 +63,10 @@ function canonicalSkill(name) {
   return LOOKUP.get(clean.toLowerCase()) ?? clean;
 }
 
-if (typeof module !== 'undefined') module.exports = { canonicalSkill };
+// Every spelling of a skill, canonical name first.
+function skillTerms(name) {
+  const canonical = canonicalSkill(name);
+  return [canonical, ...(CANONICAL[canonical] ?? [])];
+}
+
+if (typeof module !== 'undefined') module.exports = { canonicalSkill, skillTerms };

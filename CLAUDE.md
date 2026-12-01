@@ -17,14 +17,16 @@ Owner: Tal Azizi, CS student (Data Science track, BGU), looking for a student po
 - n8n Community Edition, self-hosted in Docker Desktop on Windows (WSL2). UI: http://localhost:5678
 - Cloudflare Quick Tunnel (`cloudflared`) gives n8n a public HTTPS URL for the Telegram webhook.
 - LLM: Gemini API (Google AI Studio, free tier, current Flash model) with structured output (JSON Schema).
-- Data: Notion API (databases: Jobs, Skills, Runs; CV stored as a Notion page).
+- Data: Notion API (databases: Companies, Jobs, Skills, Runs; CV stored as a Notion page).
 - Notifications: Telegram Bot (also the manual trigger). Optional: Slack Incoming Webhook.
-- Job sources: SerpApi Google Jobs (free 250 searches/month), SmartRecruiters Posting API (Wix), Telegram bot.
+- Job sources: public job-board APIs of Israeli tech companies (Greenhouse, Lever, Ashby, SmartRecruiters;
+  237 companies in `config/companies.csv`, tracked via the Notion Companies database), plus the Telegram bot.
+  SerpApi was dropped: Google Jobs does not support Israel. Details in docs/sources.md.
 - Evidence: GitHub REST API with a fine-grained read-only token.
 
 ## Architecture (details in docs/architecture.md)
 Four workflows:
-1. `weekly-skill-analyzer` – Schedule → fetch jobs → normalize + dedup → Gemini extract (per job) →
+1. `weekly-skill-analyzer` – Schedule → Companies (Notion) → fetch each board → normalize + Israel filter + dedup → Gemini extract (per job) →
    normalize + count (code) → GitHub scanner (sub-workflow) → evidence match + score (code) →
    Gemini gap analysis → Notion upserts → Telegram report.
 2. `github-scanner` – sub-workflow: repos → languages, manifests, README → rule mapping (code) →

@@ -8,7 +8,8 @@ Submission by 10.12.2026 (one day of buffer). 4–5.12 are the heaviest days: th
 - [ ] GitHub repo created, structure in place (these files)
 - [ ] Gemini key from Google AI Studio
 - [ ] Telegram bot via BotFather; save token and chat ID
-- [ ] SerpApi account; check in the Playground that an Israel search returns results
+- [x] ~~SerpApi~~ – dropped (Google Jobs does not support Israel); replaced by company job boards
+- [ ] Notion: import config/companies.csv as the Companies database; disable companies not relevant to me
 - [ ] GitHub fine-grained token, read-only
 - [ ] Notion: integration, databases Jobs / Skills / Runs, CV page
 - [ ] Relevant repos are public and have a reasonable README
@@ -16,8 +17,9 @@ Submission by 10.12.2026 (one day of buffer). 4–5.12 are the heaviest days: th
 
 ## Phase 1 – trigger and collection (3.12)
 - [ ] Schedule Trigger + Set Config
-- [ ] HTTP Requests to SerpApi and SmartRecruiters
-- [ ] normalize-jobs.js + dedup.js against Notion
+- [ ] Read enabled Companies from Notion, HTTP Request per board (Continue On Fail)
+- [ ] normalize-jobs.js (per-ATS mapping, Israel filter, track filter) + dedup.js against Notion
+- [ ] First run: log boards with 404 / zero Israel jobs and disable them
 - [ ] Telegram Trigger through the tunnel, filtered by chat ID
 
 ## Phase 2 – core (4–5.12)

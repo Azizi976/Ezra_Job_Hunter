@@ -4,8 +4,8 @@ Three job sources merge into one format. The LLM is used for extraction and writ
 all counting, normalization and scoring happen in code so results are consistent and testable.
 
 ```
-SerpApi (Google Jobs) ─┐
-SmartRecruiters (Wix) ─┼─► Normalize + Dedup (code) ─► Extract Skills (Gemini #1)
+Company job boards ────┐  (Greenhouse / Lever / Ashby / SmartRecruiters, list in Notion Companies)
+                       ├─► Normalize + Israel filter + Dedup (code) ─► Extract Skills (Gemini #1)
 Telegram Bot ──────────┘                                      │
                                                               ▼
                                               Normalize + Count (code)
@@ -22,9 +22,12 @@ Telegram Bot ──────────┘                                  
 ## A. Workflow: weekly-skill-analyzer
 
 1. **Schedule Trigger** – weekly, Sunday 08:00 (Asia/Jerusalem). For tests and the demo: Execute workflow.
-2. **Set: Config** – target track, search queries, company list, GitHub username. One place, no hardcoding.
-3. **HTTP Request: SerpApi** per query, and in parallel **HTTP Request: SmartRecruiters**.
-4. **Code: normalize-jobs.js** – one format `{ title, company, url, description, source }`, title filter, `hash`.
+2. **Set: Config** – target track, title keywords, GitHub username. One place, no hardcoding.
+3. **Notion: Get Companies (Enabled)** → **HTTP Request** per company using its `API URL`
+   (batching + Continue On Fail; a 404 is logged, not fatal).
+4. **Code: normalize-jobs.js** – per-ATS mapping to one format
+   `{ title, company, url, description, location, isIsrael, source }`, Israel + track filter, `hash`.
+   Writes `Last Israel Jobs` back to Companies.
 5. **Notion: Get Jobs** + **Code: dedup.js** – drop jobs already analyzed. Keep 5–10 new jobs.
 6. **Loop: Gemini Extract** – prompt `prompts/extract-skills.md`, schema `schemas/extract-skills.schema.json`.
    Short Wait between calls to respect free-tier rate limits; Retry On Fail.

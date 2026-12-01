@@ -20,7 +20,6 @@ For the submission this does not matter: runs are triggered manually.
 - Notion API – Internal Integration Secret; share the three databases and the CV page with the integration
 - Telegram API – token from BotFather
 - GitHub API – fine-grained token, read-only
-- SerpApi – API key via Query Auth on HTTP Request
 
 ## Optional, after submission
 To run 24/7, move the same `docker-compose.yml` to a small cloud server (e.g. Oracle Cloud Free Tier)

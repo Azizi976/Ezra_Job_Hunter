@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "technologies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "quote": { "type": "string" }
+        },
+        "required": ["name", "quote"]
+      }
+    }
+  },
+  "required": ["technologies"]
+}

@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "top_skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "skill": { "type": "string" },
+          "why": { "type": "string" },
+          "gap_type": { "type": "string", "enum": ["proof_gap", "knowledge_gap"] },
+          "syllabus": { "type": "array", "items": { "type": "string" } },
+          "effort_hours": { "type": "integer" },
+          "project_idea": { "type": "string" },
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "name": { "type": "string" }, "url": { "type": "string" } },
+              "required": ["name"]
+            }
+          }
+        },
+        "required": ["skill", "why", "gap_type", "syllabus", "effort_hours", "project_idea", "resources"]
+      }
+    },
+    "weekly_task": { "type": "string" }
+  },
+  "required": ["top_skills", "weekly_task"]
+}

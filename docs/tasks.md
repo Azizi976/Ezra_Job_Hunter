@@ -25,16 +25,16 @@ Submission by 10.12.2026 (one day of buffer). 4–5.12 are the heaviest days: th
 ## Phase 2 – core (4–5.12)
 - [ ] Prompt 1 with schema, looping over jobs
 - [x] normalize-and-count.js, including cumulative frequency (code + tests)
-- [ ] github-scanner sub-workflow: repos, languages, manifests, README fallback, cache
+- [x] github-scanner sub-workflow (generated; GraphQL, no cache)
 - [x] evidence-score.js (code + tests)
 - [ ] Prompt 2 with schema
 - [ ] Tune on 10 real jobs
 
 ## Phase 3 – action (6–7.12)
-- [ ] Upsert Skills; create Jobs and Runs rows
-- [ ] format-report.js done (code + tests); Telegram node and Slack still open
-- [ ] instant-job-check workflow
-- [ ] error-handler workflow
+- [x] Upsert Skills; create Jobs and Runs rows (in weekly workflow, untested in n8n)
+- [x] format-report.js + Telegram node (Slack not done)
+- [x] instant-job-check workflow (generated, untested in n8n)
+- [x] error-handler workflow (generated)
 - [ ] End-to-end test, including the Dockerfile scenario (claimed → proven)
 
 ## Phase 4 – submission (8–9.12)

@@ -1,0 +1,891 @@
+{
+  "name": "instant-job-check",
+  "nodes": [
+    {
+      "id": "9cddef6f-c3d9-74ec-645a-ad406b2c7ec5",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "webhookId": "4952750e-916f-3559-dbcc-7c82d0977b67",
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      }
+    },
+    {
+      "id": "9d6b2959-a4a0-2f68-e49b-e41516ac5abd",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca0448b5-7bf9-4ffd-a408-bc424cad5d09",
+              "name": "companiesDb",
+              "value": "REPLACE_COMPANIES_DB_ID",
+              "type": "string"
+            },
+            {
+              "id": "1549591f-bf3c-dbb0-1873-367a98241697",
+              "name": "jobsDb",
+              "value": "REPLACE_JOBS_DB_ID",
+              "type": "string"
+            },
+            {
+              "id": "70102d7c-0cc4-4b55-1295-8e6b701a82d6",
+              "name": "skillsDb",
+              "value": "REPLACE_SKILLS_DB_ID",
+              "type": "string"
+            },
+            {
+              "id": "b7ea2c88-ed61-4d93-1e98-e7bfd35fed32",
+              "name": "runsDb",
+              "value": "REPLACE_RUNS_DB_ID",
+              "type": "string"
+            },
+            {
+              "id": "f86df89a-3833-6494-2132-022674ee19e9",
+              "name": "cvPageId",
+              "value": "REPLACE_CV_PAGE_ID",
+              "type": "string"
+            },
+            {
+              "id": "1b66cb32-062c-04f0-4bde-bbdf9819a664",
+              "name": "chatId",
+              "value": "REPLACE_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "884a144f-9806-4369-31b7-eaa2831173fe",
+              "name": "githubUser",
+              "value": "Azizi976",
+              "type": "string"
+            },
+            {
+              "id": "20737700-6a89-7553-c0a3-17018e1b883b",
+              "name": "geminiModel",
+              "value": "gemini-flash-latest",
+              "type": "string"
+            },
+            {
+              "id": "379c4974-f51a-6105-269d-8f51a1c26459",
+              "name": "maxJobs",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "84998ba7-c462-e30d-3fd1-033066c976b3",
+      "position": [
+        440,
+        0
+      ],
+      "name": "Allowed Chat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "36d6f357-4636-eee5-b0d0-27e3d8cb7bae",
+              "leftValue": "={{ String($json.message.chat.id) === $json.chatId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2478dd7b-3cb8-49ae-ee98-a49d80040cdc",
+      "position": [
+        660,
+        0
+      ],
+      "name": "Parse Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const m = $('Telegram Trigger').first().json.message;\nconst text = m.text || m.caption || '';\nreturn [{ json: { text, url: (text.match(/https?:\\/\\/\\S+/) || [])[0] || null } }];"
+      }
+    },
+    {
+      "id": "b53ee778-0f14-f5af-5640-5c22f6522507",
+      "position": [
+        880,
+        0
+      ],
+      "name": "Has Link?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "15585137-5ea2-06e5-eb0a-8bda4489b36f",
+              "leftValue": "={{ !!$json.url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f5cfd8f4-58cd-5d1c-4142-4bdf7b07d7b7",
+      "position": [
+        1100,
+        -80
+      ],
+      "name": "Fetch Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "aeefd0b5-0071-f279-6113-cc3db0886901",
+      "position": [
+        1320,
+        -80
+      ],
+      "name": "Page to Job",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const strip = (h) => String(h ?? '').replace(/<(script|style)[\\s\\S]*?<\\/\\1>/gi, ' ').replace(/<(br|\\/p|\\/li|\\/h\\d)\\s*\\/?>/gi, '\\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\nconst html = String($input.first().json.data ?? '');\nconst title = (html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1] || 'Job';\nreturn [{ json: { title: strip(title).slice(0, 120), company: '(telegram)', url: $('Parse Message').first().json.url, description: strip(html), location: '', isIsrael: true, source: 'telegram' } }];"
+      }
+    },
+    {
+      "id": "bb4d4b39-5e37-178b-2637-b9ffacea65b4",
+      "position": [
+        1100,
+        100
+      ],
+      "name": "Text to Job",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const t = $input.first().json.text;\nreturn [{ json: { title: t.split('\\n')[0].slice(0, 120), company: '(telegram)', url: null, description: t, location: '', isIsrael: true, source: 'telegram' } }];"
+      }
+    },
+    {
+      "id": "65d121a0-f85c-d138-7301-ae539944c0f5",
+      "position": [
+        1540,
+        0
+      ],
+      "name": "Merge Inputs",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "parameters": {}
+    },
+    {
+      "id": "efe9820f-f3fb-e8de-c111-25b4f43cd5cf",
+      "position": [
+        1760,
+        0
+      ],
+      "name": "Enough Text?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4cf0d7dc-9550-4189-ef8d-ba12277f3f10",
+              "leftValue": "={{ ($json.description || '').length >= 50 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "206a4ddc-b921-14f3-6dda-d1871a56d67c",
+      "position": [
+        1980,
+        120
+      ],
+      "name": "Ask For Text",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "לא הצלחתי לקרוא את המשרה. הדבק כאן את הטקסט שלה.",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "9d6e7637-8630-81a6-93c7-1f9ed2a49044",
+      "position": [
+        1980,
+        -40
+      ],
+      "name": "Prepare Extraction",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Builds one Gemini request per job (prompts/extract-skills.md + schemas/extract-skills.schema.json).\nconst T = \"You are a technical recruiter's assistant. Extract the skills a candidate needs for the job below.\\nRules:\\n- Return only skills explicitly stated or clearly implied by the text. Never invent.\\n- Use canonical names (\\\"JavaScript\\\" not \\\"JS\\\", \\\"PostgreSQL\\\" not \\\"Postgres\\\").\\n- Classify each skill: language | framework | tool | cloud | data | concept | soft.\\n- Mark required=true only if the posting says required/must; otherwise false.\\n- Quote the shortest phrase from the posting that supports each skill.\\n- seniority: student | junior | mid | senior | unknown.\\n\\nJOB TITLE: {{title}}\\nCOMPANY: {{company}}\\nDESCRIPTION:\\n{{description}}\";\nreturn $input.all().filter((i) => (i.json.description || '').length >= 50).map((i) => {\n  const j = i.json;\n  const prompt = T.replace('{{title}}', () => j.title).replace('{{company}}', () => j.company).replace('{{description}}', () => j.description.slice(0, 6000));\n  return { json: { ...j, body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseJsonSchema: {\"type\":\"object\",\"properties\":{\"seniority\":{\"type\":\"string\",\"enum\":[\"student\",\"junior\",\"mid\",\"senior\",\"unknown\"]},\"skills\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"category\":{\"type\":\"string\",\"enum\":[\"language\",\"framework\",\"tool\",\"cloud\",\"data\",\"concept\",\"soft\"]},\"required\":{\"type\":\"boolean\"},\"quote\":{\"type\":\"string\"}},\"required\":[\"name\",\"category\",\"required\",\"quote\"]}}},\"required\":[\"seniority\",\"skills\"]} } } } };\n});"
+      }
+    },
+    {
+      "id": "d1196399-145c-0d71-6758-3a59dc6b99d1",
+      "position": [
+        2200,
+        -40
+      ],
+      "name": "Gemini Extract",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "url": "={{ 'https://generativelanguage.googleapis.com/v1beta/models/' + $('Config').first().json.geminiModel + ':generateContent' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 6000
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 8000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f95f348d-fe2f-4bd1-eaa2-1023f7580496",
+      "position": [
+        2420,
+        -40
+      ],
+      "name": "Parse Extraction",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const prep = $('Prepare Extraction').all();\nreturn $input.all().map((it, i) => {\n  const { body, ...job } = prep[it.pairedItem?.item ?? i].json;\n  let ex = {};\n  try { ex = JSON.parse(it.json.candidates[0].content.parts[0].text); } catch {} // failed extraction: no skills array, so the job is neither counted nor saved\n  return { json: { ...job, seniority: ex.seniority, skills: ex.skills } };\n});"
+      }
+    },
+    {
+      "id": "287da0e6-2d0a-724e-fffc-6a3dfff06ce1",
+      "position": [
+        2640,
+        -40
+      ],
+      "name": "Normalize and Count",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Canonical skill names. In n8n, paste this file above the code that uses it.\n\nconst CANONICAL = {\n  'JavaScript': ['js', 'ecmascript', 'es6'],\n  'TypeScript': ['ts'],\n  'Python': ['python3'],\n  'Java': [],\n  'C++': ['cpp'],\n  'C#': ['csharp', 'c sharp'],\n  'Go': ['golang'],\n  'SQL': [],\n  'HTML': ['html5'],\n  'CSS': ['css3'],\n  'Node.js': ['node', 'nodejs', 'node js'],\n  'React': ['react.js', 'reactjs'],\n  'Vue.js': ['vue', 'vuejs'],\n  'Angular': ['angularjs', 'angular.js'],\n  'Next.js': ['nextjs'],\n  'Express': ['express.js', 'expressjs'],\n  'Spring Boot': ['springboot'],\n  '.NET': ['dotnet', 'dot net'],\n  'REST APIs': ['rest', 'rest api', 'restful', 'restful api', 'restful apis'],\n  'PostgreSQL': ['postgres', 'postgre sql'],\n  'MySQL': [],\n  'MongoDB': ['mongo'],\n  'Redis': [],\n  'pandas': [],\n  'NumPy': [],\n  'scikit-learn': ['sklearn', 'scikit learn'],\n  'PyTorch': [],\n  'TensorFlow': [],\n  'Apache Spark': ['spark', 'pyspark'],\n  'Apache Kafka': ['kafka'],\n  'Machine Learning': ['ml'],\n  'Deep Learning': [],\n  'NLP': ['natural language processing'],\n  'LLMs': ['llm', 'large language models'],\n  'Power BI': ['powerbi'],\n  'Tableau': [],\n  'Excel': ['ms excel', 'microsoft excel'],\n  'Git': [],\n  'Docker': [],\n  'Kubernetes': ['k8s'],\n  'CI/CD': ['cicd', 'ci cd', 'continuous integration'],\n  'GitHub Actions': ['github action'],\n  'Tailwind CSS': ['tailwind', 'tailwindcss'],\n  'Gradle': [],\n  'Zustand': [],\n  'Linux': [],\n  'AWS': ['amazon web services'],\n  'GCP': ['google cloud', 'google cloud platform'],\n  'Azure': ['microsoft azure'],\n};\n\nconst LOOKUP = new Map(\n  Object.entries(CANONICAL).flatMap(([name, aliases]) =>\n    [name, ...aliases].map((alias) => [alias.toLowerCase(), name]))\n);\n\n// Unknown names come back trimmed, with their original casing.\nfunction canonicalSkill(name) {\n  const clean = String(name ?? '').trim().replace(/\\s+/g, ' ');\n  return LOOKUP.get(clean.toLowerCase()) ?? clean;\n}\n\n// Every spelling of a skill, canonical name first.\nfunction skillTerms(name) {\n  const canonical = canonicalSkill(name);\n  return [canonical, ...(CANONICAL[canonical] ?? [])];\n}\n\nif (typeof module !== 'undefined') module.exports = { canonicalSkill, skillTerms };\n\n// n8n Code node, \"Run Once for All Items\". Paste skill-aliases.js above this file.\n// Counts the current run only; the Notion upsert adds these counts to the cumulative ones.\n\nconst canon = typeof canonicalSkill === 'function'\n  ? canonicalSkill\n  : require('./skill-aliases.js').canonicalSkill;\n\n// jobs: [{ title, company, url, ..., seniority, skills: [{ name, category, required }] }]\nfunction normalizeAndCount(jobs) {\n  const totals = new Map(); // lower-case name -> { name, category, count, requiredCount }\n  // A job without a skills array is a failed extraction: not counted, not saved.\n  const analyzed = jobs.filter((job) => Array.isArray(job.skills));\n\n  const outJobs = analyzed.map((job) => {\n    const perJob = new Map(); // one entry per skill, however often the posting names it\n    for (const skill of job.skills) {\n      const name = canon(skill.name);\n      if (!name || skill.category === 'soft') continue;\n      const key = name.toLowerCase();\n      const seen = perJob.get(key);\n      perJob.set(key, {\n        name,\n        category: skill.category,\n        required: Boolean(skill.required || seen?.required),\n      });\n    }\n\n    const names = [];\n    for (const [key, { name, category, required }] of perJob) {\n      const total = totals.get(key) ?? { name, category, count: 0, requiredCount: 0 };\n      total.count += 1;\n      if (required) total.requiredCount += 1;\n      totals.set(key, total);\n      names.push(total.name); // same spelling across all jobs\n    }\n    return { ...job, skills: names };\n  });\n\n  const skills = [...totals.values()].sort((a, b) =>\n    b.count - a.count || b.requiredCount - a.requiredCount || a.name.localeCompare(b.name));\n\n  return { totalJobs: outJobs.length, skills, jobs: outJobs };\n}\n\n// --- n8n wrapper ---\nif (typeof $input !== 'undefined') {\n  return [{ json: normalizeAndCount($input.all().map((item) => item.json)) }];\n}\nif (typeof module !== 'undefined') module.exports = { normalizeAndCount };\n"
+      }
+    },
+    {
+      "id": "4a2ad82d-5255-fe41-19c0-f673b3fd0f23",
+      "position": [
+        2860,
+        -40
+      ],
+      "name": "Scanner Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "76cf5fac-f062-5cd4-12a6-e76d6ff327fc",
+              "name": "username",
+              "value": "={{ $('Config').first().json.githubUser }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "3d2238f8-5c4b-c0dd-3427-741285410be6",
+      "position": [
+        3080,
+        -40
+      ],
+      "name": "Run GitHub Scanner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "REPLACE_SCANNER_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bc87b9d9-1fbf-4c10-b832-a24174870f94",
+      "position": [
+        3300,
+        300
+      ],
+      "name": "Get CV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.notion.com/v1/blocks/' + $('Config').first().json.cvPageId + '/children?page_size=100' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "0e63a7d7-de4b-79dc-2b38-a07514c76213",
+      "position": [
+        3520,
+        300
+      ],
+      "name": "CV Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const parts = [];\nfor (const it of $input.all()) for (const b of it.json.results ?? []) {\n  const rt = b[b.type]?.rich_text;\n  if (rt) parts.push(rt.map((x) => x.plain_text).join(''));\n}\nreturn [{ json: { cvText: parts.join('\\n') } }];"
+      }
+    },
+    {
+      "id": "f8477526-7d3f-5f12-c177-1e0daf1a09cd",
+      "position": [
+        3740,
+        300
+      ],
+      "name": "Get Skills",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.notion.com/v1/databases/' + $('Config').first().json.skillsDb + '/query' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\"page_size\":100}) }}",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "body",
+                    "name": "start_cursor",
+                    "value": "={{ $response.body.next_cursor }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.has_more }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          }
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "513302c5-6f1b-a9d0-64aa-bfbafbf28481",
+      "position": [
+        3960,
+        300
+      ],
+      "name": "Flatten Skills",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const rows = $input.all().flatMap((i) => i.json.results ?? []);\nconst skills = rows.map((r) => { const p = r.properties; return {\n  pageId: r.id, name: (p.Skill?.title ?? []).map((t) => t.plain_text).join(''), status: p.Status?.status?.name ?? null,\n  total: p['Total Count']?.number ?? 0, required: p['Required Count']?.number ?? 0,\n}; });\nreturn [{ json: { skills } }];"
+      }
+    },
+    {
+      "id": "db2bc26b-fdf7-e5fb-ae03-c48859930ee3",
+      "position": [
+        4180,
+        300
+      ],
+      "name": "Build Score Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const counts = $('Normalize and Count').first().json;\nconst profile = $('Run GitHub Scanner').first().json.skills ?? [];\nconst completed = $('Flatten Skills').first().json.skills.filter((s) => s.status === 'הושלם').map((s) => s.name);\nreturn [{ json: {\n  skills: counts.skills, proven: profile.filter((p) => p.level === 'proven'),\n  cvText: $('CV Text').first().json.cvText, completed,\n  previousRun: null,\n} }];"
+      }
+    },
+    {
+      "id": "d30a63f0-b88a-2d7d-cfe2-09c223862ebd",
+      "position": [
+        4400,
+        300
+      ],
+      "name": "Evidence Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Canonical skill names. In n8n, paste this file above the code that uses it.\n\nconst CANONICAL = {\n  'JavaScript': ['js', 'ecmascript', 'es6'],\n  'TypeScript': ['ts'],\n  'Python': ['python3'],\n  'Java': [],\n  'C++': ['cpp'],\n  'C#': ['csharp', 'c sharp'],\n  'Go': ['golang'],\n  'SQL': [],\n  'HTML': ['html5'],\n  'CSS': ['css3'],\n  'Node.js': ['node', 'nodejs', 'node js'],\n  'React': ['react.js', 'reactjs'],\n  'Vue.js': ['vue', 'vuejs'],\n  'Angular': ['angularjs', 'angular.js'],\n  'Next.js': ['nextjs'],\n  'Express': ['express.js', 'expressjs'],\n  'Spring Boot': ['springboot'],\n  '.NET': ['dotnet', 'dot net'],\n  'REST APIs': ['rest', 'rest api', 'restful', 'restful api', 'restful apis'],\n  'PostgreSQL': ['postgres', 'postgre sql'],\n  'MySQL': [],\n  'MongoDB': ['mongo'],\n  'Redis': [],\n  'pandas': [],\n  'NumPy': [],\n  'scikit-learn': ['sklearn', 'scikit learn'],\n  'PyTorch': [],\n  'TensorFlow': [],\n  'Apache Spark': ['spark', 'pyspark'],\n  'Apache Kafka': ['kafka'],\n  'Machine Learning': ['ml'],\n  'Deep Learning': [],\n  'NLP': ['natural language processing'],\n  'LLMs': ['llm', 'large language models'],\n  'Power BI': ['powerbi'],\n  'Tableau': [],\n  'Excel': ['ms excel', 'microsoft excel'],\n  'Git': [],\n  'Docker': [],\n  'Kubernetes': ['k8s'],\n  'CI/CD': ['cicd', 'ci cd', 'continuous integration'],\n  'GitHub Actions': ['github action'],\n  'Tailwind CSS': ['tailwind', 'tailwindcss'],\n  'Gradle': [],\n  'Zustand': [],\n  'Linux': [],\n  'AWS': ['amazon web services'],\n  'GCP': ['google cloud', 'google cloud platform'],\n  'Azure': ['microsoft azure'],\n};\n\nconst LOOKUP = new Map(\n  Object.entries(CANONICAL).flatMap(([name, aliases]) =>\n    [name, ...aliases].map((alias) => [alias.toLowerCase(), name]))\n);\n\n// Unknown names come back trimmed, with their original casing.\nfunction canonicalSkill(name) {\n  const clean = String(name ?? '').trim().replace(/\\s+/g, ' ');\n  return LOOKUP.get(clean.toLowerCase()) ?? clean;\n}\n\n// Every spelling of a skill, canonical name first.\nfunction skillTerms(name) {\n  const canonical = canonicalSkill(name);\n  return [canonical, ...(CANONICAL[canonical] ?? [])];\n}\n\nif (typeof module !== 'undefined') module.exports = { canonicalSkill, skillTerms };\n\n// n8n Code node, \"Run Once for All Items\". Paste skill-aliases.js above this file.\n// Input: one item { skills, proven, cvText, completed, previousRun }.\n\nconst aliasTools = typeof skillTerms === 'function'\n  ? { canon: canonicalSkill, terms: skillTerms }\n  : (({ canonicalSkill: canon, skillTerms: terms }) => ({ canon, terms }))(require('./skill-aliases.js'));\n\nconst WEIGHTS = { proven: 1, claimed: 0.5, missing: 0 };\n// Everyday English words: matched only as the exactly-cased canonical name, never through an alias.\n// ponytail: a sentence starting with \"Go\" or \"Excel\" still matches; tighten if a real CV trips it.\nconst AMBIGUOUS = ['go', 'rest', 'node', 'spark', 'excel', 'express'];\n\nconst keyOf = (name) => aliasTools.canon(name).toLowerCase();\n\nfunction mentions(text, name) {\n  return aliasTools.terms(name).some((term, index) => {\n    const ambiguous = AMBIGUOUS.includes(term.toLowerCase());\n    if (!term || (ambiguous && index > 0)) return false;\n    const escaped = term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n    // Own boundaries, because \\b fails on \"C++\", \"C#\" and \".NET\".\n    return new RegExp(`(?<![A-Za-z0-9+#.])${escaped}(?![A-Za-z0-9+#])`, ambiguous ? '' : 'i').test(text);\n  });\n}\n\n// Runs \"Skill Counts\" is JSON text in Notion; no previous run or broken JSON means no trends.\nfunction previousCounts(skillCounts) {\n  try {\n    const counts = typeof skillCounts === 'string' ? JSON.parse(skillCounts) : skillCounts;\n    return counts ? new Map(Object.entries(counts).map(([name, n]) => [keyOf(name), n])) : null;\n  } catch {\n    return null;\n  }\n}\n\nfunction trendOf(previous, key, count) {\n  if (!previous) return null;\n  if (!previous.has(key)) return 'new';\n  const diff = count - previous.get(key);\n  return diff > 0 ? '↑' : diff < 0 ? '↓' : '=';\n}\n\n// skills: normalize-and-count output. proven: github evidence profile. completed: names marked הושלם.\nfunction scoreEvidence({ skills = [], proven = [], cvText = '', completed = [], previousRun } = {}) {\n  const repos = new Map(proven.map((p) => [keyOf(p.skill), p]));\n  const done = new Set(completed.map(keyOf));\n  const previous = previousCounts(previousRun?.skillCounts);\n\n  const scored = skills.map((skill) => {\n    const key = keyOf(skill.name);\n    const repo = repos.get(key);\n    const level = repo ? 'proven' : done.has(key) || mentions(cvText, skill.name) ? 'claimed' : 'missing';\n    return { ...skill, level, evidenceUrl: repo?.evidenceUrl ?? null, trend: trendOf(previous, key, skill.count) };\n  });\n\n  const total = scored.reduce((sum, s) => sum + s.count, 0);\n  const matchScore = total\n    ? Math.round(scored.reduce((sum, s) => sum + WEIGHTS[s.level] * s.count, 0) / total * 100)\n    : null;\n  const last = previousRun?.matchScore;\n\n  return {\n    matchScore,\n    scoreDelta: matchScore !== null && typeof last === 'number' ? matchScore - last : null,\n    skills: scored,\n    skillCounts: JSON.stringify(Object.fromEntries(scored.map((s) => [s.name, s.count]))),\n  };\n}\n\n// --- n8n wrapper ---\nif (typeof $input !== 'undefined') {\n  return [{ json: scoreEvidence($input.all()[0]?.json) }];\n}\nif (typeof module !== 'undefined') module.exports = { scoreEvidence, mentions };\n"
+      }
+    },
+    {
+      "id": "719b94e4-1b13-2b1f-5cc4-9b9705f46fb9",
+      "position": [
+        4620,
+        -40
+      ],
+      "name": "Instant Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst ev = $('Evidence Score').first().json;\nconst c = $('Normalize and Count').first().json;\nconst job = $('Parse Extraction').first().json;\nlet text;\nif (!c.totalJobs) text = 'לא הצלחתי לנתח את המשרה. נסה שוב או הדבק את הטקסט שלה.';\nelse {\n  const by = (l) => ev.skills.filter((s) => s.level === l).map((s) => esc(s.name)).join(', ') || '–';\n  const gaps = ev.skills.filter((s) => s.level !== 'proven').slice(0, 3).map((s) => esc(s.name)).join(', ') || '–';\n  text = '<b>' + esc(job.title) + '</b>\\nציון התאמה: <b>' + ev.matchScore + '%</b>\\n\\n✅ מוכח בקוד: ' + by('proven') + '\\n🟡 מופיע רק בקו\"ח: ' + by('claimed') + '\\n❌ חסר: ' + by('missing') + '\\n\\n🎯 הכי כדאי לסגור: ' + gaps;\n}\nreturn [{ json: { text } }];"
+      }
+    },
+    {
+      "id": "f4f15e89-971a-22fe-c00e-97bb46738c43",
+      "position": [
+        4840,
+        -40
+      ],
+      "name": "Send Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "bb4726af-4b12-8bfb-d487-98df67023e88",
+      "position": [
+        5060,
+        -40
+      ],
+      "name": "Job Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const c = $('Normalize and Count').first().json;\nif (!c.totalJobs) return [];\nconst j = c.jobs[0], ev = $('Evidence Score').first().json, cfg = $('Config').first().json;\nconst W = { proven: 1, claimed: 0.5, missing: 0 };\nconst level = new Map(ev.skills.map((s) => [s.name.toLowerCase(), s.level]));\nconst w = j.skills.map((n) => W[level.get(n.toLowerCase())] ?? 0);\nconst rt = (s) => [{ text: { content: String(s ?? '').slice(0, 2000) } }];\nreturn [{ json: { parent: { database_id: cfg.jobsDb }, properties: {\n  Title: { title: rt(j.title) }, Company: { rich_text: rt(j.company) }, URL: { url: j.url }, Source: { select: { name: 'telegram' } },\n  Hash: { rich_text: rt(j.url ?? j.title) }, Skills: { multi_select: j.skills.map((n) => ({ name: n.replace(/,/g, ' ') })).slice(0, 100) },\n  Collected: { date: { start: new Date().toISOString().slice(0, 10) } }, Match: { number: w.length ? Math.round(w.reduce((a, b) => a + b, 0) / w.length * 100) : 0 },\n} } }];"
+      }
+    },
+    {
+      "id": "ca23ec1d-edfe-ca57-546d-e174084f74e5",
+      "position": [
+        5280,
+        -40
+      ],
+      "name": "Save Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.notion.com/v1/pages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Get CV": {
+      "main": [
+        [
+          {
+            "node": "CV Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CV Text": {
+      "main": [
+        [
+          {
+            "node": "Get Skills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Skills": {
+      "main": [
+        [
+          {
+            "node": "Flatten Skills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten Skills": {
+      "main": [
+        [
+          {
+            "node": "Build Score Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Score Input": {
+      "main": [
+        [
+          {
+            "node": "Evidence Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Allowed Chat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allowed Chat?": {
+      "main": [
+        [
+          {
+            "node": "Parse Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Message": {
+      "main": [
+        [
+          {
+            "node": "Has Link?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Link?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Text to Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Page": {
+      "main": [
+        [
+          {
+            "node": "Page to Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page to Job": {
+      "main": [
+        [
+          {
+            "node": "Merge Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text to Job": {
+      "main": [
+        [
+          {
+            "node": "Merge Inputs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Inputs": {
+      "main": [
+        [
+          {
+            "node": "Enough Text?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enough Text?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask For Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Extraction": {
+      "main": [
+        [
+          {
+            "node": "Gemini Extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Extract": {
+      "main": [
+        [
+          {
+            "node": "Parse Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Extraction": {
+      "main": [
+        [
+          {
+            "node": "Normalize and Count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and Count": {
+      "main": [
+        [
+          {
+            "node": "Scanner Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scanner Input": {
+      "main": [
+        [
+          {
+            "node": "Run GitHub Scanner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run GitHub Scanner": {
+      "main": [
+        [
+          {
+            "node": "Get CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evidence Score": {
+      "main": [
+        [
+          {
+            "node": "Instant Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply": {
+      "main": [
+        [
+          {
+            "node": "Job Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job Page": {
+      "main": [
+        [
+          {
+            "node": "Save Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

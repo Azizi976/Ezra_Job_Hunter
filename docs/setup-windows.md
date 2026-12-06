@@ -24,3 +24,12 @@ For the submission this does not matter: runs are triggered manually.
 ## Optional, after submission
 To run 24/7, move the same `docker-compose.yml` to a small cloud server (e.g. Oracle Cloud Free Tier)
 with a permanent tunnel instead of a quick tunnel.
+
+## Importing the workflows
+`workflows/*.json` are generated from `nodes/`, `prompts/` and `schemas/` by `node tools/build-workflows.js` (re-run it after changing any of them; re-exports from n8n will overwrite the generated files).
+1. Import `github-scanner` first and copy its workflow ID (the number in its URL).
+2. Import `weekly-skill-analyzer` and `instant-job-check`: in **Run GitHub Scanner** paste the scanner ID; in **Config** replace every `REPLACE_...` value (Notion database IDs, CV page ID, Telegram chat ID).
+3. In `error-handler` replace the chat ID in **Alert Telegram**, then set it as the Error Workflow in the settings of the other three.
+4. Attach credentials in each HTTP/Telegram node: Notion (`notionApi`), Gemini (`googlePalmApi`), GitHub (`githubApi`, token), Telegram.
+5. Notion: the **Skills → Evidence** select options are written as `proven` / `claimed` / `missing`.
+6. Not implemented (ponytail): the GitHub `pushed_at` cache (every run rescans all public repos in one GraphQL call) and writing `Last Israel Jobs` back to Companies.

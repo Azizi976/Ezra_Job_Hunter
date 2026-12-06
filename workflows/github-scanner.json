@@ -1,0 +1,244 @@
+{
+  "name": "github-scanner",
+  "nodes": [
+    {
+      "id": "05a32841-a4e1-6a0d-4efc-c895c5d8dbe8",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "080cd55c-1e02-8566-df60-662a60c404b9",
+      "position": [
+        220,
+        0
+      ],
+      "name": "GitHub GraphQL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/graphql",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"query($login:String!){user(login:$login){repositories(first:50,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name url pushedAt languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}} pkg:object(expression:\\\"HEAD:package.json\\\"){...on Blob{text}} req:object(expression:\\\"HEAD:requirements.txt\\\"){...on Blob{text}} pom:object(expression:\\\"HEAD:pom.xml\\\"){...on Blob{text}} gradle:object(expression:\\\"HEAD:build.gradle\\\"){...on Blob{text}} root:object(expression:\\\"HEAD:\\\"){...on Tree{entries{name}}} wf:object(expression:\\\"HEAD:.github/workflows\\\"){...on Tree{entries{name}}} readme:object(expression:\\\"HEAD:README.md\\\"){...on Blob{text}}}}}}\", variables: { login: $json.username } }) }}"
+      }
+    },
+    {
+      "id": "31446f6c-c64c-9ce5-cd3a-7b1a6decea8e",
+      "position": [
+        440,
+        0
+      ],
+      "name": "To Repo Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// One GraphQL call returns languages, manifests, file list and README of every public non-fork repo.\nconst nodes = $input.first().json.data?.user?.repositories?.nodes ?? [];\nreturn nodes.map((r) => ({ json: {\n  name: r.name, url: r.url,\n  languages: Object.fromEntries(r.languages.edges.map((e) => [e.node.name, e.size])),\n  files: [...(r.root?.entries ?? []).map((e) => e.name), ...(r.wf?.entries ?? []).map((e) => '.github/workflows/' + e.name)],\n  packageJson: r.pkg?.text ?? null, requirementsTxt: r.req?.text ?? null, pomXml: r.pom?.text ?? null, buildGradle: r.gradle?.text ?? null,\n  readme: r.readme?.text ?? '',\n} }));"
+      }
+    },
+    {
+      "id": "f9cf2de2-f8cc-7639-01e4-f55f13df3890",
+      "position": [
+        660,
+        0
+      ],
+      "name": "Rule Mapping",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Canonical skill names. In n8n, paste this file above the code that uses it.\n\nconst CANONICAL = {\n  'JavaScript': ['js', 'ecmascript', 'es6'],\n  'TypeScript': ['ts'],\n  'Python': ['python3'],\n  'Java': [],\n  'C++': ['cpp'],\n  'C#': ['csharp', 'c sharp'],\n  'Go': ['golang'],\n  'SQL': [],\n  'HTML': ['html5'],\n  'CSS': ['css3'],\n  'Node.js': ['node', 'nodejs', 'node js'],\n  'React': ['react.js', 'reactjs'],\n  'Vue.js': ['vue', 'vuejs'],\n  'Angular': ['angularjs', 'angular.js'],\n  'Next.js': ['nextjs'],\n  'Express': ['express.js', 'expressjs'],\n  'Spring Boot': ['springboot'],\n  '.NET': ['dotnet', 'dot net'],\n  'REST APIs': ['rest', 'rest api', 'restful', 'restful api', 'restful apis'],\n  'PostgreSQL': ['postgres', 'postgre sql'],\n  'MySQL': [],\n  'MongoDB': ['mongo'],\n  'Redis': [],\n  'pandas': [],\n  'NumPy': [],\n  'scikit-learn': ['sklearn', 'scikit learn'],\n  'PyTorch': [],\n  'TensorFlow': [],\n  'Apache Spark': ['spark', 'pyspark'],\n  'Apache Kafka': ['kafka'],\n  'Machine Learning': ['ml'],\n  'Deep Learning': [],\n  'NLP': ['natural language processing'],\n  'LLMs': ['llm', 'large language models'],\n  'Power BI': ['powerbi'],\n  'Tableau': [],\n  'Excel': ['ms excel', 'microsoft excel'],\n  'Git': [],\n  'Docker': [],\n  'Kubernetes': ['k8s'],\n  'CI/CD': ['cicd', 'ci cd', 'continuous integration'],\n  'GitHub Actions': ['github action'],\n  'Tailwind CSS': ['tailwind', 'tailwindcss'],\n  'Gradle': [],\n  'Zustand': [],\n  'Linux': [],\n  'AWS': ['amazon web services'],\n  'GCP': ['google cloud', 'google cloud platform'],\n  'Azure': ['microsoft azure'],\n};\n\nconst LOOKUP = new Map(\n  Object.entries(CANONICAL).flatMap(([name, aliases]) =>\n    [name, ...aliases].map((alias) => [alias.toLowerCase(), name]))\n);\n\n// Unknown names come back trimmed, with their original casing.\nfunction canonicalSkill(name) {\n  const clean = String(name ?? '').trim().replace(/\\s+/g, ' ');\n  return LOOKUP.get(clean.toLowerCase()) ?? clean;\n}\n\n// Every spelling of a skill, canonical name first.\nfunction skillTerms(name) {\n  const canonical = canonicalSkill(name);\n  return [canonical, ...(CANONICAL[canonical] ?? [])];\n}\n\nif (typeof module !== 'undefined') module.exports = { canonicalSkill, skillTerms };\n\n// n8n Code node, \"Run Once for All Items\". Paste skill-aliases.js above this file.\n// Rule table: docs/github-evidence.md. File contents must arrive as decoded text, not base64.\n\nconst toCanonical = typeof canonicalSkill === 'function'\n  ? canonicalSkill\n  : require('./skill-aliases.js').canonicalSkill;\n\nconst NPM_RULES = {\n  next: ['Next.js', 'React'],\n  react: ['React'],\n  tailwindcss: ['Tailwind CSS'],\n  express: ['Express', 'Node.js'],\n  zustand: ['Zustand'],\n};\nconst PYTHON_RULES = { pandas: 'pandas', numpy: 'NumPy', 'scikit-learn': 'scikit-learn' };\n// GitHub \"languages\" that are not skills by themselves (Docker comes from the file rule).\nconst IGNORED_LANGUAGES = ['Dockerfile', 'Makefile', 'Procfile', 'Batchfile'];\n\n// A missing file (404 with Continue On Fail) or broken JSON counts as \"no dependencies\".\nfunction npmDependencies(packageJson) {\n  try {\n    const pkg = typeof packageJson === 'string' ? JSON.parse(packageJson) : packageJson;\n    return Object.keys({ ...pkg?.dependencies, ...pkg?.devDependencies });\n  } catch {\n    return [];\n  }\n}\n\nconst text = (value) => (typeof value === 'string' ? value : '');\n\nfunction repoSkills(repo) {\n  const skills = ['Git']; // any repo on GitHub is Git evidence\n  const files = repo.files ?? [];\n  const names = files.map((file) => file.split('/').pop());\n\n  const deps = npmDependencies(repo.packageJson);\n  for (const dep of deps) skills.push(...(Object.hasOwn(NPM_RULES, dep) ? NPM_RULES[dep] : []));\n  if (deps.includes('next') && deps.includes('typescript')) skills.push('TypeScript');\n\n  for (const line of text(repo.requirementsTxt).split('\\n')) {\n    const pkg = line.trim().match(/^[A-Za-z0-9._-]+/)?.[0].toLowerCase();\n    if (pkg && Object.hasOwn(PYTHON_RULES, pkg)) skills.push(PYTHON_RULES[pkg]);\n  }\n\n  if ((text(repo.pomXml) + text(repo.buildGradle)).includes('spring-boot')) {\n    skills.push('Spring Boot', 'Java');\n  }\n  if (text(repo.buildGradle) || names.some((n) => /^build\\.gradle(\\.kts)?$/.test(n))) skills.push('Gradle');\n  if (names.some((n) => /^(Dockerfile|(docker-)?compose\\.ya?ml)$/.test(n))) skills.push('Docker');\n  if (files.some((f) => f.startsWith('.github/workflows/'))) skills.push('CI/CD', 'GitHub Actions');\n\n  const languages = Object.entries(repo.languages ?? {}).filter(([, bytes]) => typeof bytes === 'number');\n  const total = languages.reduce((sum, [, bytes]) => sum + bytes, 0);\n  for (const [language, bytes] of languages) {\n    if (bytes / total <= 0.1 || IGNORED_LANGUAGES.includes(language)) continue;\n    skills.push(language === 'Jupyter Notebook' ? 'Python' : language);\n  }\n\n  return skills.map(toCanonical);\n}\n\n// repos: [{ name, url, languages, files, packageJson, requirementsTxt, pomXml, buildGradle }]\nfunction mapRepos(repos) {\n  const proven = new Map(); // skill -> evidence; the first repo that proves it gives the link\n  const needsReadme = []; // no manifest file: goes to the Gemini README fallback\n\n  for (const repo of repos) {\n    for (const skill of repoSkills(repo)) {\n      if (!proven.has(skill)) {\n        proven.set(skill, { skill, level: 'proven', evidenceUrl: repo.url, source: 'rules' });\n      }\n    }\n    const hasManifest = [repo.packageJson, repo.requirementsTxt, repo.pomXml, repo.buildGradle]\n      .some((file) => typeof file === 'string' ? file.trim() : file?.dependencies);\n    if (!hasManifest) needsReadme.push({ name: repo.name, url: repo.url });\n  }\n\n  return { skills: [...proven.values()], needsReadme };\n}\n\n// --- n8n wrapper ---\nif (typeof $input !== 'undefined') {\n  return [{ json: mapRepos($input.all().map((item) => item.json)) }];\n}\nif (typeof module !== 'undefined') module.exports = { mapRepos };\n"
+      }
+    },
+    {
+      "id": "ee148bcd-3fd9-3d26-7656-3d186a9c5419",
+      "position": [
+        880,
+        0
+      ],
+      "name": "Has README Repos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "06689f22-266d-9b32-6a5d-e048ffa63a80",
+              "leftValue": "={{ $json.needsReadme.some((r) => ($('To Repo Items').all().find((x) => x.json.name === r.name)?.json.readme || '').length > 20) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "278ca8d2-01fe-780a-642f-ba58f98ac768",
+      "position": [
+        1100,
+        -80
+      ],
+      "name": "Split READMEs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const T = \"From this README, list technologies the project actually uses.\\nOnly include a technology if the README shows it is used (setup steps, stack list, code).\\nFor each, quote the supporting line. Canonical names only.\\nREADME:\\n{{readme}}\";\nconst repos = $('To Repo Items').all().map((i) => i.json);\nreturn $('Rule Mapping').first().json.needsReadme.map((r) => repos.find((x) => x.name === r.name)).filter((r) => r?.readme?.length > 20).map((r) => {\n  const prompt = T.replace('{{readme}}', () => r.readme.slice(0, 8000));\n  return { json: { name: r.name, url: r.url, body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseJsonSchema: {\"type\":\"object\",\"properties\":{\"technologies\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"quote\":{\"type\":\"string\"}},\"required\":[\"name\",\"quote\"]}}},\"required\":[\"technologies\"]} } } } };\n});"
+      }
+    },
+    {
+      "id": "1e47534b-4a50-c88b-dd28-df4872838731",
+      "position": [
+        1320,
+        -80
+      ],
+      "name": "Gemini README",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 6000
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 8000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "0f515b69-5ee5-c9d3-a3c2-3ff9bae43143",
+      "position": [
+        1540,
+        0
+      ],
+      "name": "Build Profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Canonical skill names. In n8n, paste this file above the code that uses it.\n\nconst CANONICAL = {\n  'JavaScript': ['js', 'ecmascript', 'es6'],\n  'TypeScript': ['ts'],\n  'Python': ['python3'],\n  'Java': [],\n  'C++': ['cpp'],\n  'C#': ['csharp', 'c sharp'],\n  'Go': ['golang'],\n  'SQL': [],\n  'HTML': ['html5'],\n  'CSS': ['css3'],\n  'Node.js': ['node', 'nodejs', 'node js'],\n  'React': ['react.js', 'reactjs'],\n  'Vue.js': ['vue', 'vuejs'],\n  'Angular': ['angularjs', 'angular.js'],\n  'Next.js': ['nextjs'],\n  'Express': ['express.js', 'expressjs'],\n  'Spring Boot': ['springboot'],\n  '.NET': ['dotnet', 'dot net'],\n  'REST APIs': ['rest', 'rest api', 'restful', 'restful api', 'restful apis'],\n  'PostgreSQL': ['postgres', 'postgre sql'],\n  'MySQL': [],\n  'MongoDB': ['mongo'],\n  'Redis': [],\n  'pandas': [],\n  'NumPy': [],\n  'scikit-learn': ['sklearn', 'scikit learn'],\n  'PyTorch': [],\n  'TensorFlow': [],\n  'Apache Spark': ['spark', 'pyspark'],\n  'Apache Kafka': ['kafka'],\n  'Machine Learning': ['ml'],\n  'Deep Learning': [],\n  'NLP': ['natural language processing'],\n  'LLMs': ['llm', 'large language models'],\n  'Power BI': ['powerbi'],\n  'Tableau': [],\n  'Excel': ['ms excel', 'microsoft excel'],\n  'Git': [],\n  'Docker': [],\n  'Kubernetes': ['k8s'],\n  'CI/CD': ['cicd', 'ci cd', 'continuous integration'],\n  'GitHub Actions': ['github action'],\n  'Tailwind CSS': ['tailwind', 'tailwindcss'],\n  'Gradle': [],\n  'Zustand': [],\n  'Linux': [],\n  'AWS': ['amazon web services'],\n  'GCP': ['google cloud', 'google cloud platform'],\n  'Azure': ['microsoft azure'],\n};\n\nconst LOOKUP = new Map(\n  Object.entries(CANONICAL).flatMap(([name, aliases]) =>\n    [name, ...aliases].map((alias) => [alias.toLowerCase(), name]))\n);\n\n// Unknown names come back trimmed, with their original casing.\nfunction canonicalSkill(name) {\n  const clean = String(name ?? '').trim().replace(/\\s+/g, ' ');\n  return LOOKUP.get(clean.toLowerCase()) ?? clean;\n}\n\n// Every spelling of a skill, canonical name first.\nfunction skillTerms(name) {\n  const canonical = canonicalSkill(name);\n  return [canonical, ...(CANONICAL[canonical] ?? [])];\n}\n\nif (typeof module !== 'undefined') module.exports = { canonicalSkill, skillTerms };\n\nconst base = $('Rule Mapping').first().json.skills;\nconst seen = new Set(base.map((s) => s.skill.toLowerCase()));\nconst profile = [...base];\nlet sent = [];\ntry { sent = $('Split READMEs').all(); } catch {} // not executed when no repo needed the README\n$input.all().forEach((it, i) => {\n  const repo = sent[it.pairedItem?.item ?? i]?.json;\n  let techs = [];\n  try { techs = JSON.parse(it.json.candidates[0].content.parts[0].text).technologies; } catch {}\n  for (const t of techs) {\n    const skill = canonicalSkill(t.name);\n    if (!repo || !t.quote || !skill || seen.has(skill.toLowerCase())) continue; // no quote, no proof\n    seen.add(skill.toLowerCase());\n    profile.push({ skill, level: 'proven', evidenceUrl: repo.url, source: 'readme' });\n  }\n});\nreturn [{ json: { skills: profile } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "GitHub GraphQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub GraphQL": {
+      "main": [
+        [
+          {
+            "node": "To Repo Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "To Repo Items": {
+      "main": [
+        [
+          {
+            "node": "Rule Mapping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rule Mapping": {
+      "main": [
+        [
+          {
+            "node": "Has README Repos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has README Repos?": {
+      "main": [
+        [
+          {
+            "node": "Split READMEs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split READMEs": {
+      "main": [
+        [
+          {
+            "node": "Gemini README",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini README": {
+      "main": [
+        [
+          {
+            "node": "Build Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

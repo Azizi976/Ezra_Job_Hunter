@@ -56,7 +56,7 @@ const telegram = (name, chatId, text) => ({
 const NOTION = { authentication: 'predefinedCredentialType', nodeCredentialType: 'notionApi', sendHeaders: true, headerParameters: { parameters: [{ name: 'Notion-Version', value: '2022-06-28' }] } };
 const notionQuery = (name, dbKey, body) => http(name, {
   method: 'POST', url: `={{ 'https://api.notion.com/v1/databases/' + $('Config').first().json.${dbKey} + '/query' }}`, ...NOTION,
-  sendBody: true, specifyBody: 'json', jsonBody: `={{ JSON.stringify(${JSON.stringify(body)}) }}`,
+  sendBody: true, specifyBody: 'json', jsonBody: `={{ JSON.stringify(${JSON.stringify(body).replace(/}(?=})/g, '} ')}) }}`, // '} }' so n8n does not read '}}' as the end of the expression
   options: { pagination: { pagination: { paginationMode: 'updateAParameterInEachRequest', parameters: { parameters: [{ type: 'body', name: 'start_cursor', value: '={{ $response.body.next_cursor }}' }] }, paginationCompleteWhen: 'other', completeExpression: '={{ !$response.body.has_more }}', limitPagesFetched: true, maxRequests: 20 } } },
 }, { executeOnce: true });
 
@@ -70,7 +70,7 @@ const geminiNode = (name) => http(name, GEMINI, { retryOnFail: true, maxTries: 3
 
 const CONFIG = {
   companiesDb: 'REPLACE_COMPANIES_DB_ID', jobsDb: 'REPLACE_JOBS_DB_ID', skillsDb: 'REPLACE_SKILLS_DB_ID', runsDb: 'REPLACE_RUNS_DB_ID',
-  cvPageId: 'REPLACE_CV_PAGE_ID', chatId: 'REPLACE_TELEGRAM_CHAT_ID', githubUser: 'Azizi976', geminiModel: 'gemini-flash-latest', maxJobs: 10,
+  cvPageId: 'REPLACE_CV_PAGE_ID', chatId: 'REPLACE_TELEGRAM_CHAT_ID', githubUser: 'Azizi976', geminiModel: 'gemini-flash-lite-latest', maxJobs: 10,
 };
 
 // ---------- shared code bodies ----------
@@ -154,18 +154,15 @@ function weekly() {
   add(code('Existing Job URLs', "const rows = $input.all().flatMap((i) => i.json.results ?? []);\nreturn [{ json: { urls: rows.map((r) => r.properties.URL?.url).filter(Boolean) } }];"), 660, 80);
   add(notionQuery('Get Companies', 'companiesDb', { page_size: 100, filter: { property: 'Enabled', checkbox: { equals: true } } }), 880, 80);
   add(code('Flatten Companies', "const rows = $input.all().flatMap((i) => i.json.results ?? []);\nconst ok = ['greenhouse', 'lever', 'ashby', 'smartrecruiters'];\nreturn rows.map((r) => ({ json: { company: (r.properties.Company?.title ?? []).map((t) => t.plain_text).join(''), ats: r.properties.ATS?.select?.name ?? '', apiUrl: r.properties['API URL']?.url } })).filter((i) => ok.includes(i.json.ats) && i.json.apiUrl);"), 1100, 80);
-  add(http('Fetch Board', { url: '={{ $json.apiUrl }}', options: { batching: { batch: { batchSize: 5, batchInterval: 1000 } }, timeout: 30000 } }, { onError: 'continueRegularOutput' }), 1320, 80);
-  add(code('Attach Company', `// A Lever board returns a JSON array, which n8n splits into items: regroup by the input item (pairedItem).
+  add(http('Fetch Board', { url: '={{ $json.apiUrl }}', options: { response: { response: { responseFormat: 'text' } }, batching: { batch: { batchSize: 5, batchInterval: 1000 } }, timeout: 30000 } }, { onError: 'continueRegularOutput' }), 1320, 80);
+  add(code('Attach Company', `// Fetch Board returns the body as text (one item per board; a Lever array would otherwise be split and lose its pairing).
 const companies = $('Flatten Companies').all();
-const idx = (it, i) => { const p = it.pairedItem; return typeof p === 'number' ? p : Array.isArray(p) ? p[0]?.item : p?.item ?? i; };
-const groups = new Map();
-$input.all().forEach((it, i) => { const k = idx(it, i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it.json); });
-const out = [];
-for (const [k, rows] of groups) {
-  const c = companies[k].json;
-  const bad = rows.length === 1 && rows[0].error; // failed board (404...): skipped, not fatal
-  out.push({ json: { company: c.company, ats: c.ats, response: bad ? null : c.ats === 'lever' ? rows : rows[0], existingUrls: [] } });
-}
+const out = $input.all().map((it, i) => {
+  const c = companies[it.pairedItem?.item ?? i].json;
+  let response = null; // failed board (404, timeout...): skipped, not fatal
+  try { if (typeof it.json.data === 'string') response = JSON.parse(it.json.data); } catch (e) { /* not JSON */ }
+  return { json: { company: c.company, ats: c.ats, response, existingUrls: [] } };
+});
 if (out.length) out[0].json.existingUrls = $('Existing Job URLs').first().json.urls;
 return out;`), 1540, 80);
   add(code('Normalize Jobs', read('nodes', 'normalize-jobs.js')), 1760, 80);
@@ -276,7 +273,7 @@ function scanner() {
   const query = 'query($login:String!){user(login:$login){repositories(first:50,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name url pushedAt languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}} pkg:object(expression:"HEAD:package.json"){...on Blob{text}} req:object(expression:"HEAD:requirements.txt"){...on Blob{text}} pom:object(expression:"HEAD:pom.xml"){...on Blob{text}} gradle:object(expression:"HEAD:build.gradle"){...on Blob{text}} root:object(expression:"HEAD:"){...on Tree{entries{name}}} wf:object(expression:".github/workflows"){...on Tree{entries{name}}} readme:object(expression:"HEAD:README.md"){...on Blob{text}}}}}}'
     .replace('expression:".github/workflows"', 'expression:"HEAD:.github/workflows"');
   add({ name: 'Execute Workflow Trigger', type: 'n8n-nodes-base.executeWorkflowTrigger', typeVersion: 1.1, parameters: { inputSource: 'passthrough' } }, 0, 0);
-  add(http('GitHub GraphQL', { method: 'POST', url: 'https://api.github.com/graphql', authentication: 'predefinedCredentialType', nodeCredentialType: 'githubApi', sendBody: true, specifyBody: 'json', jsonBody: `={{ JSON.stringify({ query: ${JSON.stringify(query)}, variables: { login: $json.username } }) }}` }), 220, 0);
+  add(http('GitHub GraphQL', { method: 'POST', url: 'https://api.github.com/graphql', authentication: 'predefinedCredentialType', nodeCredentialType: 'githubApi', sendBody: true, specifyBody: 'json', jsonBody: `={{ JSON.stringify({ query: ${JSON.stringify(query.replace(/}(?=})/g, '} '))}, variables: { login: $json.username } }) }}` }), 220, 0);
   add(code('To Repo Items', `// One GraphQL call returns languages, manifests, file list and README of every public non-fork repo.
 const nodes = $input.first().json.data?.user?.repositories?.nodes ?? [];
 return nodes.map((r) => ({ json: {
@@ -351,8 +348,9 @@ const job = $('Parse Extraction').first().json;
 let text;
 if (!c.totalJobs) text = 'לא הצלחתי לנתח את המשרה. נסה שוב או הדבק את הטקסט שלה.';
 else {
-  const by = (l) => ev.skills.filter((s) => s.level === l).map((s) => esc(s.name)).join(', ') || '–';
-  const gaps = ev.skills.filter((s) => s.level !== 'proven').slice(0, 3).map((s) => esc(s.name)).join(', ') || '–';
+  const none = { proven: 'אין כרגע מיומנות שמוכחת בקוד', claimed: 'אין', missing: 'אין – הכול מכוסה 👏' };
+  const by = (l) => ev.skills.filter((s) => s.level === l).map((s) => esc(s.name)).join(', ') || none[l];
+  const gaps = ev.skills.filter((s) => s.level !== 'proven').slice(0, 3).map((s) => esc(s.name)).join(', ') || 'אין – אין פערים';
   text = '<b>' + esc(job.title) + '</b>\\nציון התאמה: <b>' + ev.matchScore + '%</b>\\n\\n✅ מוכח בקוד: ' + by('proven') + '\\n🟡 מופיע רק בקו"ח: ' + by('claimed') + '\\n❌ חסר: ' + by('missing') + '\\n\\n🎯 הכי כדאי לסגור: ' + gaps;
 }
 return [{ json: { text } }];`), x, -40);

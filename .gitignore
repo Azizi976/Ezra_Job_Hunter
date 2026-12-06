@@ -3,3 +3,6 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# demo video (too big for git, goes in the submission form / YouTube)
+*.mp4

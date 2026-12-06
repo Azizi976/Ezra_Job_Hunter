@@ -74,7 +74,7 @@
             {
               "id": "20737700-6a89-7553-c0a3-17018e1b883b",
               "name": "geminiModel",
-              "value": "gemini-flash-latest",
+              "value": "gemini-flash-lite-latest",
               "type": "string"
             },
             {
@@ -529,7 +529,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst ev = $('Evidence Score').first().json;\nconst c = $('Normalize and Count').first().json;\nconst job = $('Parse Extraction').first().json;\nlet text;\nif (!c.totalJobs) text = 'לא הצלחתי לנתח את המשרה. נסה שוב או הדבק את הטקסט שלה.';\nelse {\n  const by = (l) => ev.skills.filter((s) => s.level === l).map((s) => esc(s.name)).join(', ') || '–';\n  const gaps = ev.skills.filter((s) => s.level !== 'proven').slice(0, 3).map((s) => esc(s.name)).join(', ') || '–';\n  text = '<b>' + esc(job.title) + '</b>\\nציון התאמה: <b>' + ev.matchScore + '%</b>\\n\\n✅ מוכח בקוד: ' + by('proven') + '\\n🟡 מופיע רק בקו\"ח: ' + by('claimed') + '\\n❌ חסר: ' + by('missing') + '\\n\\n🎯 הכי כדאי לסגור: ' + gaps;\n}\nreturn [{ json: { text } }];"
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst ev = $('Evidence Score').first().json;\nconst c = $('Normalize and Count').first().json;\nconst job = $('Parse Extraction').first().json;\nlet text;\nif (!c.totalJobs) text = 'לא הצלחתי לנתח את המשרה. נסה שוב או הדבק את הטקסט שלה.';\nelse {\n  const none = { proven: 'אין כרגע מיומנות שמוכחת בקוד', claimed: 'אין', missing: 'אין – הכול מכוסה 👏' };\n  const by = (l) => ev.skills.filter((s) => s.level === l).map((s) => esc(s.name)).join(', ') || none[l];\n  const gaps = ev.skills.filter((s) => s.level !== 'proven').slice(0, 3).map((s) => esc(s.name)).join(', ') || 'אין – אין פערים';\n  text = '<b>' + esc(job.title) + '</b>\\nציון התאמה: <b>' + ev.matchScore + '%</b>\\n\\n✅ מוכח בקוד: ' + by('proven') + '\\n🟡 מופיע רק בקו\"ח: ' + by('claimed') + '\\n❌ חסר: ' + by('missing') + '\\n\\n🎯 הכי כדאי לסגור: ' + gaps;\n}\nreturn [{ json: { text } }];"
       }
     },
     {

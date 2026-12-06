@@ -93,7 +93,7 @@
             {
               "id": "20737700-6a89-7553-c0a3-17018e1b883b",
               "name": "geminiModel",
-              "value": "gemini-flash-latest",
+              "value": "gemini-flash-lite-latest",
               "type": "string"
             },
             {
@@ -195,7 +195,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\"page_size\":100,\"filter\":{\"property\":\"Enabled\",\"checkbox\":{\"equals\":true}}}) }}",
+        "jsonBody": "={{ JSON.stringify({\"page_size\":100,\"filter\":{\"property\":\"Enabled\",\"checkbox\":{\"equals\":true} } }) }}",
         "options": {
           "pagination": {
             "pagination": {
@@ -245,6 +245,11 @@
         "method": "GET",
         "url": "={{ $json.apiUrl }}",
         "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
           "batching": {
             "batch": {
               "batchSize": 5,
@@ -266,7 +271,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "// A Lever board returns a JSON array, which n8n splits into items: regroup by the input item (pairedItem).\nconst companies = $('Flatten Companies').all();\nconst idx = (it, i) => { const p = it.pairedItem; return typeof p === 'number' ? p : Array.isArray(p) ? p[0]?.item : p?.item ?? i; };\nconst groups = new Map();\n$input.all().forEach((it, i) => { const k = idx(it, i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it.json); });\nconst out = [];\nfor (const [k, rows] of groups) {\n  const c = companies[k].json;\n  const bad = rows.length === 1 && rows[0].error; // failed board (404...): skipped, not fatal\n  out.push({ json: { company: c.company, ats: c.ats, response: bad ? null : c.ats === 'lever' ? rows : rows[0], existingUrls: [] } });\n}\nif (out.length) out[0].json.existingUrls = $('Existing Job URLs').first().json.urls;\nreturn out;"
+        "jsCode": "// Fetch Board returns the body as text (one item per board; a Lever array would otherwise be split and lose its pairing).\nconst companies = $('Flatten Companies').all();\nconst out = $input.all().map((it, i) => {\n  const c = companies[it.pairedItem?.item ?? i].json;\n  let response = null; // failed board (404, timeout...): skipped, not fatal\n  try { if (typeof it.json.data === 'string') response = JSON.parse(it.json.data); } catch (e) { /* not JSON */ }\n  return { json: { company: c.company, ats: c.ats, response, existingUrls: [] } };\n});\nif (out.length) out[0].json.existingUrls = $('Existing Job URLs').first().json.urls;\nreturn out;"
       }
     },
     {

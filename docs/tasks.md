@@ -13,26 +13,26 @@ Submission by 10.12.2026 (one day of buffer). 4–5.12 are the heaviest days: th
 - [ ] GitHub fine-grained token, read-only
 - [ ] Notion: integration, databases Jobs / Skills / Runs, CV page
 - [ ] Relevant repos are public and have a reasonable README
-- [ ] Decide target track and search queries
+- [x] Decide target track (SWE)
 
 ## Phase 1 – trigger and collection (3.12)
 - [ ] Schedule Trigger + Set Config
 - [ ] Read enabled Companies from Notion, HTTP Request per board (Continue On Fail)
-- [ ] normalize-jobs.js (per-ATS mapping, Israel filter, track filter) + dedup.js against Notion
+- [x] normalize-jobs.js (per-ATS mapping, Israel filter, track filter, dedup by URL; code + tests done, not yet run in n8n)
 - [ ] First run: log boards with 404 / zero Israel jobs and disable them
 - [ ] Telegram Trigger through the tunnel, filtered by chat ID
 
 ## Phase 2 – core (4–5.12)
 - [ ] Prompt 1 with schema, looping over jobs
-- [ ] normalize-and-count.js, including cumulative frequency
+- [x] normalize-and-count.js, including cumulative frequency (code + tests)
 - [ ] github-scanner sub-workflow: repos, languages, manifests, README fallback, cache
-- [ ] evidence-score.js
+- [x] evidence-score.js (code + tests)
 - [ ] Prompt 2 with schema
 - [ ] Tune on 10 real jobs
 
 ## Phase 3 – action (6–7.12)
 - [ ] Upsert Skills; create Jobs and Runs rows
-- [ ] format-report.js + Telegram (Slack if time allows)
+- [ ] format-report.js done (code + tests); Telegram node and Slack still open
 - [ ] instant-job-check workflow
 - [ ] error-handler workflow
 - [ ] End-to-end test, including the Dockerfile scenario (claimed → proven)

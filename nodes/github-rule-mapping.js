@@ -29,7 +29,7 @@ function npmDependencies(packageJson) {
 const text = (value) => (typeof value === 'string' ? value : '');
 
 function repoSkills(repo) {
-  const skills = [];
+  const skills = ['Git']; // any repo on GitHub is Git evidence
   const files = repo.files ?? [];
   const names = files.map((file) => file.split('/').pop());
 

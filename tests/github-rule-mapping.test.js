@@ -19,15 +19,15 @@ const byName = (repos) => Object.fromEntries(mapRepos(repos).skills.map((s) => [
 
 test('rules map manifests, files and language share to skills', () => {
   assert.deepEqual(Object.keys(byName([web])).sort(),
-    ['CI/CD', 'Docker', 'GitHub Actions', 'Next.js', 'React', 'Tailwind CSS', 'TypeScript', 'Zustand']);
-  assert.deepEqual(byName([game]), { Gradle: 'u/game', Java: 'u/game' });
-  assert.deepEqual(Object.keys(byName([data])).sort(), ['NumPy', 'Python', 'pandas']);
+    ['CI/CD', 'Docker', 'Git', 'GitHub Actions', 'Next.js', 'React', 'Tailwind CSS', 'TypeScript', 'Zustand']);
+  assert.deepEqual(byName([game]), { Git: 'u/game', Gradle: 'u/game', Java: 'u/game' });
+  assert.deepEqual(Object.keys(byName([data])).sort(), ['Git', 'NumPy', 'Python', 'pandas']);
 });
 
 test('first repo gives the link; repos without a manifest need the README', () => {
   assert.equal(byName([game, { ...game, url: 'u/other' }]).Java, 'u/game');
   assert.deepEqual(mapRepos([web, game, bare]).needsReadme, [{ name: 'bare', url: 'u/bare' }]);
-  assert.deepEqual(byName([bare]), { 'C++': 'u/bare' });
+  assert.deepEqual(byName([bare]), { Git: 'u/bare', 'C++': 'u/bare' });
 });
 
 test('works when pasted into an n8n Code node (no require)', () => {
@@ -35,5 +35,5 @@ test('works when pasted into an n8n Code node (no require)', () => {
     .map((file) => fs.readFileSync(path.join(__dirname, '../nodes', file), 'utf8'))
     .join('\n');
   const $input = { all: () => [{ json: game }] };
-  assert.equal(new Function('$input', code)($input)[0].json.skills.length, 2);
+  assert.equal(new Function('$input', code)($input)[0].json.skills.length, 3);
 });

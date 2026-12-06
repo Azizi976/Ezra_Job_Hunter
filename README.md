@@ -4,12 +4,9 @@
      then delete the poster block below. -->
 
 <p align="center">
-  <a href="docs/media/ezra-job-hunter-walkthrough.mp4">
-    <img src="docs/media/walkthrough-poster.jpg" alt="Ezra Job Hunter — 84-second walkthrough" width="720">
-  </a>
-  <br>
-  <sub>▶ 84-second walkthrough (Hebrew): the n8n flow, job collection, skill extraction with Gemini, GitHub evidence and the weekly report. Scores shown are illustrative.</sub>
-</p>
+     
+https://github.com/user-attachments/assets/d638f093-2170-478d-9c12-a07d3eb4a208
+
 
 An n8n automation that reads the job market for me every week, checks what it asks for against
 what I can actually prove on GitHub, and sends me a focused learning plan.

@@ -4,6 +4,8 @@
 https://github.com/user-attachments/assets/d21f2cb4-4dc8-46ff-9a19-c48b5ac3d86a
 
 
+**Website:** https://ezra-job-hunter.vercel.app
+
 An n8n automation that reads the job market for me every week, checks what it asks for against
 what I can actually prove on GitHub, and sends me a focused learning plan.
 

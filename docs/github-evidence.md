@@ -12,11 +12,9 @@ Every skill the market asks for gets an evidence level based on what exists in m
 Match score = Σ(weight_s × frequency_s) / Σ(frequency_s) × 100.
 
 ## Scanner steps
-1. Fetch with the GitHub REST API (fine-grained read-only token; without a token the limit is 60 requests/hour):
-   - `GET /users/Azizi976/repos` (skip forks)
-   - `GET /repos/{owner}/{repo}/languages`
-   - `GET /repos/{owner}/{repo}/contents/{path}` for manifest and infra files
-   - `GET /repos/{owner}/{repo}/readme`
+1. One GitHub GraphQL query (fine-grained read-only token) returns, for the 50 most recently pushed public
+   non-fork repos: languages, `package.json`, `requirements.txt`, `pom.xml`, `build.gradle`, root file names,
+   `.github/workflows/` and `README.md`. Only files in the repo root are read.
 2. Rule mapping in code (`nodes/github-rule-mapping.js`), first pass:
 
 | Signal | Skills |
@@ -29,12 +27,11 @@ Match score = Σ(weight_s × frequency_s) / Σ(frequency_s) × 100.
 | `pandas` / `numpy` / `scikit-learn` in requirements.txt | Pandas / NumPy / scikit-learn |
 | `Dockerfile` or `docker-compose.yml` | Docker |
 | `.github/workflows/` | CI/CD, GitHub Actions |
-| Languages API (share > 10%) | the language itself |
+| Repo languages (share > 10%) | the language itself |
 
 3. LLM only where rules miss: repos with no manifest file → Gemini reads the README and returns
    `{ name, quote }`; a skill counts as proven only with a supporting quote.
-4. Cache: store results; rescan only repos whose `pushed_at` changed since the last run.
-5. Output: evidence profile `[{ skill, level, evidenceUrl, source: "rules" | "readme" }]`.
+4. Output: evidence profile `[{ skill, level, evidenceUrl, source: "rules" | "readme" }]`.
 
 ## The key insight: "proof gap"
 A skill that is only claimed and is asked for by many jobs → the system recommends building a project

@@ -2,7 +2,7 @@
 
 The automatic source is the public job-board APIs of Israeli tech companies (and global companies
 with an Israeli office). No API key, no quota. One request per company returns all its open jobs;
-code then keeps only jobs located in Israel (or remote from Israel) that match the target track.
+code then keeps only jobs located in Israel that match the target track.
 
 The company list lives in the Notion database **Companies** (imported from `config/companies.csv`).
 Adding a company to tracking = adding a row. No code change.
@@ -15,14 +15,14 @@ Adding a company to tracking = adding a row. No code change.
 | Lever | `GET https://api.lever.co/v0/postings/{board}?mode=json` | EU boards (Region = eu, e.g. Mobileye): `api.eu.lever.co` |
 | Ashby | `GET https://api.ashbyhq.com/posting-api/job-board/{board}` | |
 | SmartRecruiters | `GET https://api.smartrecruiters.com/v1/companies/{board}/postings` | Wix = `Wix2`, Check Point = `CheckPointSoftwareTechnologies2` |
-| Workable | `GET https://apply.workable.com/api/v1/widget/accounts/{board}` | Few companies |
-| Recruitee | `GET https://{board}.recruitee.com/api/offers/` | Few companies |
+| Workable | `GET https://apply.workable.com/api/v1/widget/accounts/{board}` | Listed in the CSV, not fetched yet |
+| Recruitee | `GET https://{board}.recruitee.com/api/offers/` | Listed in the CSV, not fetched yet |
 
 Location fields differ per ATS (Greenhouse `location.name`, Lever `categories.location` / `country`,
 Ashby `location` / `address`, SmartRecruiters `location.country`). The normalizer maps them all to
 `{ title, company, url, description, location, isIsrael, source }`.
 
-## How the list was built (config/companies.csv, 237 companies)
+## How the list was built (config/companies.csv, 235 companies)
 Merged from three open-source projects that keep curated lists of Israeli companies on public ATS boards,
 plus boards found by search on 2026-12-01:
 - github.com/guyhazut2000/job-hunt – each board verified live by its author
@@ -30,8 +30,7 @@ plus boards found by search on 2026-12-01:
 - github.com/Elichaiza/job-radar – broad list (Comeet and Workday entries excluded, see below)
 
 `List Count` = how many of these sources list the company. Higher = more confidence the board token is right.
-Some tokens may be stale: the first run should log boards that return 404 or zero Israel jobs and
-mark them `Enabled = no`.
+Some tokens may be stale. Boards that returned 404 on 2026-12-07 are marked `Enabled = no`.
 
 Per run: query only enabled companies, keep 5–10 new jobs after location + track filtering and dedup.
 

@@ -17,7 +17,7 @@ Import `config/companies.csv` (Notion: ••• → Merge with CSV, or create t
 | Found In | Text | Which source lists include it |
 | List Count | Number | Confidence: number of lists that include it |
 | Enabled | Checkbox | Only enabled companies are queried |
-| Last Israel Jobs | Number | Written by code each run (0 or 404 → candidate to disable) |
+| Last Israel Jobs | Number | Reserved, not written yet |
 
 ## Jobs – every collected job
 
@@ -27,7 +27,7 @@ Import `config/companies.csv` (Notion: ••• → Merge with CSV, or create t
 | Company | Text | |
 | URL | URL | |
 | Source | Select | greenhouse / lever / ashby / smartrecruiters / telegram |
-| Hash | Text | Dedup key: normalized URL, or company + title |
+| Hash | Text | The job URL (title when there is none). Dedup compares `URL` |
 | Skills | Multi-select | Extracted skills |
 | Collected | Date | |
 | Match | Number | Match score for this single job |
@@ -43,7 +43,7 @@ Import `config/companies.csv` (Notion: ••• → Merge with CSV, or create t
 | Required Count | Number | Cumulative: jobs that marked it as required |
 | First Seen | Date | |
 | Last Seen | Date | |
-| Evidence | Select | proven / claimed / missing (shown in Hebrew: מוכח בקוד / מוצהר בלבד / חסר) |
+| Evidence | Select | proven / claimed / missing |
 | Evidence URL | URL | Repo that proves it |
 | Status | Status | למידה / בתהליך / הושלם |
 | Syllabus | Text | From Gemini |

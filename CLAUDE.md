@@ -18,11 +18,11 @@ Owner: Tal Azizi, CS student (Data Science track, BGU), looking for a student po
 - Cloudflare Quick Tunnel (`cloudflared`) gives n8n a public HTTPS URL for the Telegram webhook.
 - LLM: Gemini API (Google AI Studio, free tier, current Flash model) with structured output (JSON Schema).
 - Data: Notion API (databases: Companies, Jobs, Skills, Runs; CV stored as a Notion page).
-- Notifications: Telegram Bot (also the manual trigger). Optional: Slack Incoming Webhook.
+- Notifications: Telegram Bot (also the manual trigger).
 - Job sources: public job-board APIs of Israeli tech companies (Greenhouse, Lever, Ashby, SmartRecruiters;
-  237 companies in `config/companies.csv`, tracked via the Notion Companies database), plus the Telegram bot.
+  235 companies in `config/companies.csv`, tracked via the Notion Companies database), plus the Telegram bot.
   SerpApi was dropped: Google Jobs does not support Israel. Details in docs/sources.md.
-- Evidence: GitHub REST API with a fine-grained read-only token.
+- Evidence: GitHub GraphQL API with a fine-grained read-only token.
 
 ## Architecture (details in docs/architecture.md)
 Four workflows:
@@ -30,7 +30,7 @@ Four workflows:
    normalize + count (code) → GitHub scanner (sub-workflow) → evidence match + score (code) →
    Gemini gap analysis → Notion upserts → Telegram report.
 2. `github-scanner` – sub-workflow: repos → languages, manifests, README → rule mapping (code) →
-   README fallback (Gemini) → evidence profile, cached by `pushed_at`.
+   README fallback (Gemini) → evidence profile.
 3. `instant-job-check` – Telegram Trigger → one job → same extraction + evidence → reply with score.
 4. `error-handler` – Error Trigger → Telegram alert. Set as Error Workflow on the other three.
 
@@ -58,5 +58,5 @@ Four workflows:
 - docs/sources.md – job sources, endpoints, what was ruled out and why
 - docs/github-evidence.md – the GitHub evidence feature: rules, mapping table, scoring
 - docs/setup-windows.md – local install
-- docs/tasks.md – the work plan and checklist
+- docs/explanation.md – submission write-up (Hebrew)
 - prompts/ – prompt text; schemas/ – JSON Schemas for Gemini structured output

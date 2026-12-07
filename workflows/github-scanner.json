@@ -118,7 +118,7 @@
         "method": "POST",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "googlePalmApi",
-        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.body) }}",
@@ -148,6 +148,22 @@
       "typeVersion": 2,
       "parameters": {
         "jsCode": "// Canonical skill names. In n8n, paste this file above the code that uses it.\n\nconst CANONICAL = {\n  'JavaScript': ['js', 'ecmascript', 'es6'],\n  'TypeScript': ['ts'],\n  'Python': ['python3'],\n  'Java': [],\n  'C++': ['cpp'],\n  'C#': ['csharp', 'c sharp'],\n  'Go': ['golang'],\n  'SQL': [],\n  'HTML': ['html5'],\n  'CSS': ['css3'],\n  'Node.js': ['node', 'nodejs', 'node js'],\n  'React': ['react.js', 'reactjs'],\n  'Vue.js': ['vue', 'vuejs'],\n  'Angular': ['angularjs', 'angular.js'],\n  'Next.js': ['nextjs'],\n  'Express': ['express.js', 'expressjs'],\n  'Spring Boot': ['springboot'],\n  '.NET': ['dotnet', 'dot net'],\n  'REST APIs': ['rest', 'rest api', 'restful', 'restful api', 'restful apis'],\n  'PostgreSQL': ['postgres', 'postgre sql'],\n  'MySQL': [],\n  'MongoDB': ['mongo'],\n  'Redis': [],\n  'pandas': [],\n  'NumPy': [],\n  'scikit-learn': ['sklearn', 'scikit learn'],\n  'PyTorch': [],\n  'TensorFlow': [],\n  'Apache Spark': ['spark', 'pyspark'],\n  'Apache Kafka': ['kafka'],\n  'Machine Learning': ['ml'],\n  'Deep Learning': [],\n  'NLP': ['natural language processing'],\n  'LLMs': ['llm', 'large language models'],\n  'Power BI': ['powerbi'],\n  'Tableau': [],\n  'Excel': ['ms excel', 'microsoft excel'],\n  'Git': [],\n  'Docker': [],\n  'Kubernetes': ['k8s'],\n  'CI/CD': ['cicd', 'ci cd', 'continuous integration'],\n  'GitHub Actions': ['github action'],\n  'Tailwind CSS': ['tailwind', 'tailwindcss'],\n  'Gradle': [],\n  'Zustand': [],\n  'Linux': [],\n  'AWS': ['amazon web services'],\n  'GCP': ['google cloud', 'google cloud platform'],\n  'Azure': ['microsoft azure'],\n};\n\nconst LOOKUP = new Map(\n  Object.entries(CANONICAL).flatMap(([name, aliases]) =>\n    [name, ...aliases].map((alias) => [alias.toLowerCase(), name]))\n);\n\n// Unknown names come back trimmed, with their original casing.\nfunction canonicalSkill(name) {\n  const clean = String(name ?? '').trim().replace(/\\s+/g, ' ');\n  return LOOKUP.get(clean.toLowerCase()) ?? clean;\n}\n\n// Every spelling of a skill, canonical name first.\nfunction skillTerms(name) {\n  const canonical = canonicalSkill(name);\n  return [canonical, ...(CANONICAL[canonical] ?? [])];\n}\n\nif (typeof module !== 'undefined') module.exports = { canonicalSkill, skillTerms };\n\nconst base = $('Rule Mapping').first().json.skills;\nconst seen = new Set(base.map((s) => s.skill.toLowerCase()));\nconst profile = [...base];\nlet sent = [];\ntry { sent = $('Split READMEs').all(); } catch {} // not executed when no repo needed the README\n$input.all().forEach((it, i) => {\n  const repo = sent[it.pairedItem?.item ?? i]?.json;\n  let techs = [];\n  try { techs = JSON.parse(it.json.candidates[0].content.parts[0].text).technologies; } catch {}\n  for (const t of techs) {\n    const skill = canonicalSkill(t.name);\n    if (!repo || !t.quote || !skill || seen.has(skill.toLowerCase())) continue; // no quote, no proof\n    seen.add(skill.toLowerCase());\n    profile.push({ skill, level: 'proven', evidenceUrl: repo.url, source: 'readme' });\n  }\n});\nreturn [{ json: { skills: profile } }];"
+      }
+    },
+    {
+      "id": "2f861e93-20d1-54c5-d20b-c157460ea575",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ],
+      "parameters": {
+        "content": "## GitHub evidence\nRules over languages and manifests; Gemini reads the README only when rules find nothing",
+        "width": 1760,
+        "height": 160,
+        "color": 6
       }
     }
   ],

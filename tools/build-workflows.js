@@ -292,7 +292,7 @@ return $('Rule Mapping').first().json.needsReadme.map((r) => repos.find((x) => x
   return { json: { name: r.name, url: r.url, body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseJsonSchema: ${JSON.stringify(schema('readme-fallback'))} } } } };
 });`), 1100, -80);
   // The scanner has no Config node: model name is fixed here.
-  add(http('Gemini README', { ...GEMINI, url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent' }, { retryOnFail: true, maxTries: 3, waitBetweenTries: 8000, onError: 'continueRegularOutput' }), 1320, -80);
+  add(http('Gemini README', { ...GEMINI, url: `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.geminiModel}:generateContent` }, { retryOnFail: true, maxTries: 3, waitBetweenTries: 8000, onError: 'continueRegularOutput' }), 1320, -80);
   add(code('Build Profile', `${aliases}
 const base = $('Rule Mapping').first().json.skills;
 const seen = new Set(base.map((s) => s.skill.toLowerCase()));
@@ -332,7 +332,7 @@ function instant() {
   add(code('Text to Job', "const t = $input.first().json.text;\nreturn [{ json: { title: t.split('\\n')[0].slice(0, 120), company: '(telegram)', url: null, description: t, location: '', isIsrael: true, source: 'telegram' } }];"), 1100, 100);
   add({ name: 'Merge Inputs', type: 'n8n-nodes-base.merge', typeVersion: 3, parameters: {} }, 1540, 0);
   add(ifBool('Enough Text?', "($json.description || '').length >= 50"), 1760, 0);
-  add(telegram('Ask For Text', "={{ $('Telegram Trigger').first().json.message.chat.id }}", 'לא הצלחתי לקרוא את המשרה. הדבק כאן את הטקסט שלה.'), 1980, 120);
+  add(telegram('Ask For Text', "={{ $('Telegram Trigger').first().json.message.chat.id }}", 'לא הצלחתי לקרוא את המשרה (קישורי LinkedIn חסומים לקריאה). הדבק כאן את הטקסט שלה.'), 1980, 120);
   add(code('Prepare Extraction', PREPARE_EXTRACTION), 1980, -40);
   add(geminiNode('Gemini Extract'), 2200, -40);
   add(code('Parse Extraction', PARSE_EXTRACTION), 2420, -40);
@@ -396,5 +396,20 @@ function errorHandler() {
 }
 
 const out = { 'weekly-skill-analyzer': weekly(), 'github-scanner': scanner(), 'instant-job-check': instant(), 'error-handler': errorHandler() };
+// Section headers on the canvas: [title and text, x, y, width, color].
+const NOTES = {
+  'weekly-skill-analyzer': [
+    ['## 1. Collect\nCompany job boards from Notion, Israel + SWE filter, dedup (code)', -40, -240, 3000, 4],
+    ['## 2. Extract\nGemini extracts skills, code normalizes and counts', 3040, -240, 860, 5],
+    ['## 3. Evidence\nGitHub scan, CV and completed skills, weighted score (code)', 3920, -240, 2200, 6],
+    ['## 4. Plan and report\nGemini writes the learning plan, Notion upserts, Telegram', 6140, -240, 1760, 3],
+  ],
+  'github-scanner': [['## GitHub evidence\nRules over languages and manifests; Gemini reads the README only when rules find nothing', -40, -300, 1760, 6]],
+  'instant-job-check': [['## Instant job check\nSend the bot a job link or its text, get a match score. Only my chat ID is allowed', -40, -300, 2000, 4]],
+  'error-handler': [['## Error handler\nTelegram alert when another workflow fails', -40, -220, 520, 3]],
+};
+for (const [name, notes] of Object.entries(NOTES)) notes.forEach(([content, x, y, width, color], i) => out[name].nodes.push({
+  id: uuid(name + '/note' + i), name: 'Note ' + (i + 1), type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [x, y], parameters: { content, width, height: 160, color },
+}));
 for (const [name, wf] of Object.entries(out)) fs.writeFileSync(path.join(root, 'workflows', `${name}.json`), JSON.stringify(wf, null, 2) + '\n');
 console.log('wrote', Object.keys(out).join(', '));

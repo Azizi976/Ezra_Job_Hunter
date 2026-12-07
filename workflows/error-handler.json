@@ -28,6 +28,22 @@
           "appendAttribution": false
         }
       }
+    },
+    {
+      "id": "c6e959b7-161b-efcc-d235-e3542db5b5b7",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -220
+      ],
+      "parameters": {
+        "content": "## Error handler\nTelegram alert when another workflow fails",
+        "width": 520,
+        "height": 160,
+        "color": 3
+      }
     }
   ],
   "connections": {

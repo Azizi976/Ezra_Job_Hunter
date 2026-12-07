@@ -16,21 +16,20 @@ Telegram Bot ──────────┘                                  
                                                Gap Analysis (Gemini #2)
                                                     │              │
                                                     ▼              ▼
-                                      Notion: Jobs/Skills/Runs   Telegram / Slack report
+                                      Notion: Jobs/Skills/Runs   Telegram report
 ```
 
 ## A. Workflow: weekly-skill-analyzer
 
 1. **Schedule Trigger** – weekly, Sunday 08:00 (Asia/Jerusalem). For tests and the demo: Execute workflow.
-2. **Set: Config** – target track, title keywords, GitHub username. One place, no hardcoding.
-3. **Notion: Get Companies (Enabled)** → **HTTP Request** per company using its `API URL`
-   (batching + Continue On Fail; a 404 is logged, not fatal).
+2. **Set: Config** – Notion IDs, Telegram chat ID, GitHub username, Gemini model, max jobs per run.
+3. **Notion: Get Jobs** (URLs already analyzed), **Get Companies (Enabled)** → **HTTP Request** per company
+   using its `API URL` (batching + Continue On Fail; a failed board is skipped, not fatal).
 4. **Code: normalize-jobs.js** – per-ATS mapping to one format
-   `{ title, company, url, description, location, isIsrael, source }`, Israel + track filter, `hash`.
-   Writes `Last Israel Jobs` back to Companies.
-5. **Notion: Get Jobs** + **Code: dedup.js** – drop jobs already analyzed. Keep 5–10 new jobs.
+   `{ title, company, url, description, location, isIsrael, source }`, Israel + track filter, dedup by URL.
+5. **Code: Limit New Jobs** – random sample of up to 10. SmartRecruiters jobs get one more request for the description.
 6. **Loop: Gemini Extract** – prompt `prompts/extract-skills.md`, schema `schemas/extract-skills.schema.json`.
-   Short Wait between calls to respect free-tier rate limits; Retry On Fail.
+   One request every 6 seconds to respect free-tier rate limits; Retry On Fail. A failed extraction is not counted or saved.
 7. **Code: normalize-and-count.js** – alias map, weekly frequency per skill, required count. No LLM.
 8. **Execute Workflow: github-scanner** – returns the evidence profile.
 9. **Notion: Read CV page** – CV text.
@@ -40,17 +39,16 @@ Telegram Bot ──────────┘                                  
 13. **Gemini Analyze** – prompt `prompts/analyze-gaps.md`, schema `schemas/analyze-gaps.schema.json`.
 14. **Notion: Upsert Skills** (add to cumulative counts, never overwrite a manual Status),
     **Create Jobs**, **Create Run**.
-15. **Code: format-report.js** → **Telegram: Send Message** (parse mode HTML). Optional **Slack Webhook**.
+15. **Code: format-report.js** → **Telegram: Send Message** (parse mode HTML).
 
 ## B. Sub-workflow: github-scanner
 
 1. **Execute Workflow Trigger** – input: `username`.
-2. **GitHub: List Repos** – skip forks.
-3. **Code: cache check** – compare `pushed_at` with the cache; continue only with changed repos.
-4. **HTTP: languages, manifest files, README** per repo. Missing files return 404 → Continue On Fail.
-5. **Code: github-rule-mapping.js** – mapping table (docs/github-evidence.md).
-6. **Gemini: README fallback** – only for repos with no manifest file. Prompt `prompts/readme-fallback.md`.
-7. **Code: build evidence profile** – `[{ skill, level, evidenceUrl, source }]`, save cache.
+2. **GitHub GraphQL** – one query for the public non-fork repos: languages, manifests, file list, README.
+3. **Code: To Repo Items**.
+4. **Code: github-rule-mapping.js** – mapping table (docs/github-evidence.md).
+5. **Gemini: README fallback** – only for repos with no manifest file. Prompt `prompts/readme-fallback.md`.
+6. **Code: build evidence profile** – `[{ skill, level, evidenceUrl, source }]`.
 
 ## C. Workflow: instant-job-check (Telegram)
 

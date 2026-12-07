@@ -92,7 +92,7 @@ agency,greenhouse,agency,us,https://boards-api.greenhouse.io/v1/boards/agency/jo
 AIOS,ashby,aios,us,https://api.ashbyhq.com/posting-api/job-board/aios,job-radar,1,yes
 airSlate,lever,airslate,us,https://api.lever.co/v0/postings/airslate?mode=json,job-radar,1,yes
 Airwallex,ashby,airwallex,us,https://api.ashbyhq.com/posting-api/job-board/airwallex,job-radar,1,yes
-Aiven,greenhouse,aiven36,us,https://boards-api.greenhouse.io/v1/boards/aiven36/jobs?content=true,job-radar,1,yes
+Aiven,greenhouse,aiven36,us,https://boards-api.greenhouse.io/v1/boards/aiven36/jobs?content=true,job-radar,1,no
 Aleph,lever,aleph,us,https://api.lever.co/v0/postings/aleph?mode=json,job-radar,1,yes
 Aligned,greenhouse,aligned,us,https://boards-api.greenhouse.io/v1/boards/aligned/jobs?content=true,job-radar,1,yes
 Alta,greenhouse,alta,us,https://boards-api.greenhouse.io/v1/boards/alta/jobs?content=true,job-radar,1,yes
@@ -120,7 +120,7 @@ Chamelio,ashby,chamelio,us,https://api.ashbyhq.com/posting-api/job-board/chameli
 Citadel Cyber Security,greenhouse,citadelcybersecurity,us,https://boards-api.greenhouse.io/v1/boards/citadelcybersecurity/jobs?content=true,job-radar,1,yes
 ClickHouse,ashby,clickhouse,us,https://api.ashbyhq.com/posting-api/job-board/clickhouse,job-radar,1,yes
 Cloudflare,greenhouse,cloudflare,us,https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true,job-radar,1,yes
-Comet,greenhouse,comet,us,https://boards-api.greenhouse.io/v1/boards/comet/jobs?content=true,job-radar,1,yes
+Comet,greenhouse,comet,us,https://boards-api.greenhouse.io/v1/boards/comet/jobs?content=true,job-radar,1,no
 Credible,greenhouse,credible,us,https://boards-api.greenhouse.io/v1/boards/credible/jobs?content=true,job-radar,1,yes
 Crusoe,ashby,Crusoe,us,https://api.ashbyhq.com/posting-api/job-board/Crusoe,job-radar,1,yes
 D-Fend Solutions,lever,d-fendsolutions,us,https://api.lever.co/v0/postings/d-fendsolutions?mode=json,job-radar,1,yes
@@ -168,7 +168,6 @@ Nebius,greenhouse,nebius,us,https://boards-api.greenhouse.io/v1/boards/nebius/jo
 Neo Security,greenhouse,neosecurityinc,us,https://boards-api.greenhouse.io/v1/boards/neosecurityinc/jobs?content=true,search,1,yes
 Nexar,smartrecruiters,nexarinc,us,https://api.smartrecruiters.com/v1/companies/nexarinc/postings,job-radar,1,yes
 Next Insurance,greenhouse,nextinsurance66,us,https://boards-api.greenhouse.io/v1/boards/nextinsurance66/jobs?content=true,job-hunt,1,yes
-Next Insurance,greenhouse,nextinsurancemresandbox,us,https://boards-api.greenhouse.io/v1/boards/nextinsurancemresandbox/jobs?content=true,job-radar,1,yes
 NielsenIQ,smartrecruiters,nielseniq,us,https://api.smartrecruiters.com/v1/companies/nielseniq/postings,job-radar,1,yes
 Nift,greenhouse,nift,us,https://boards-api.greenhouse.io/v1/boards/nift/jobs?content=true,job-radar,1,yes
 Nuvei,workable,nuvei,us,https://apply.workable.com/api/v1/widget/accounts/nuvei,job-hunt,1,yes
@@ -188,7 +187,7 @@ QuantHealth,greenhouse,quanthealth,us,https://boards-api.greenhouse.io/v1/boards
 Rapydo,smartrecruiters,rapydo,us,https://api.smartrecruiters.com/v1/companies/rapydo/postings,job-radar,1,yes
 Redis,ashby,redis,us,https://api.ashbyhq.com/posting-api/job-board/redis,JobScout,1,yes
 Reindeer,ashby,reindeer-ai,us,https://api.ashbyhq.com/posting-api/job-board/reindeer-ai,job-radar,1,yes
-Resident Home,greenhouse,residenthome,us,https://boards-api.greenhouse.io/v1/boards/residenthome/jobs?content=true,job-radar,1,yes
+Resident Home,greenhouse,residenthome,us,https://boards-api.greenhouse.io/v1/boards/residenthome/jobs?content=true,job-radar,1,no
 RTB House,greenhouse,rtbhouse,us,https://boards-api.greenhouse.io/v1/boards/rtbhouse/jobs?content=true,job-radar,1,yes
 RWS,lever,rws,us,https://api.lever.co/v0/postings/rws?mode=json,job-radar,1,yes
 Scopely,greenhouse,scopely,us,https://boards-api.greenhouse.io/v1/boards/scopely/jobs?content=true,job-radar,1,yes
@@ -207,7 +206,6 @@ Stripe,greenhouse,stripe,us,https://boards-api.greenhouse.io/v1/boards/stripe/jo
 Surf AI,greenhouse,surfai,us,https://boards-api.greenhouse.io/v1/boards/surfai/jobs?content=true,job-radar,1,yes
 Sweet Security,greenhouse,sweetsecurity,us,https://boards-api.greenhouse.io/v1/boards/sweetsecurity/jobs?content=true,job-radar,1,yes
 TA9,smartrecruiters,ta9,us,https://api.smartrecruiters.com/v1/companies/ta9/postings,job-radar,1,yes
-Tavily,ashby,tavily,us,https://api.ashbyhq.com/posting-api/job-board/tavily,job-hunt,1,yes
 Tavily,greenhouse,tavily,us,https://boards-api.greenhouse.io/v1/boards/tavily/jobs?content=true,job-radar,1,yes
 Telnyx,greenhouse,telnyx54,us,https://boards-api.greenhouse.io/v1/boards/telnyx54/jobs?content=true,job-radar,1,yes
 Tenable,greenhouse,tenableinc,us,https://boards-api.greenhouse.io/v1/boards/tenableinc/jobs?content=true,job-radar,1,yes
@@ -226,7 +224,7 @@ TSMG Holding,lever,tsmg,us,https://api.lever.co/v0/postings/tsmg?mode=json,job-r
 Venn,greenhouse,venncity,us,https://boards-api.greenhouse.io/v1/boards/venncity/jobs?content=true,job-radar,1,yes
 veracyte,greenhouse,veracyte,us,https://boards-api.greenhouse.io/v1/boards/veracyte/jobs?content=true,job-radar,1,yes
 Verifone,greenhouse,verifone,us,https://boards-api.greenhouse.io/v1/boards/verifone/jobs?content=true,job-radar,1,yes
-VIVID,ashby,vivid,us,https://api.ashbyhq.com/posting-api/job-board/vivid,job-radar,1,yes
+VIVID,ashby,vivid,us,https://api.ashbyhq.com/posting-api/job-board/vivid,job-radar,1,no
 Viz.ai,ashby,Viz.ai,us,https://api.ashbyhq.com/posting-api/job-board/Viz.ai,job-radar,1,yes
 Voodoo,ashby,voodoo,us,https://api.ashbyhq.com/posting-api/job-board/voodoo,job-radar,1,yes
 VYBS,greenhouse,vybs,us,https://boards-api.greenhouse.io/v1/boards/vybs/jobs?content=true,job-radar,1,yes

@@ -1,4 +1,6 @@
-# Skill Analyzer
+# Ezra Job Hunter
+
+https://github.com/user-attachments/assets/d638f093-2170-478d-9c12-a07d3eb4a208
 
 An n8n automation that reads the job market for me every week, checks what it asks for against
 what I can actually prove on GitHub, and sends me a focused learning plan.
@@ -84,3 +86,4 @@ The scanner sees only public repositories.
 
 More: [architecture](docs/architecture.md) · [GitHub evidence](docs/github-evidence.md) ·
 [job sources](docs/sources.md) · [Notion schema](docs/notion-schema.md) · [הסבר בעברית](docs/explanation.md)
+Tests: `node --test tests/*.test.js`.

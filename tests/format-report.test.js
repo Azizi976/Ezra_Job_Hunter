@@ -12,6 +12,12 @@ test('report has score, escaped text, only http links', () => {
   assert.doesNotMatch(m.text, /javascript:/);
 });
 
+test('lists student jobs with public links', () => {
+  const [m] = formatReport({ studentJobs: [{ title: 'Dev <Student>', company: 'A', url: 'https://api.smartrecruiters.com/v1/companies/Wix2/postings/42' }] });
+  assert.match(m.text, /🎓/);
+  assert.match(m.text, /href="https:\/\/jobs\.smartrecruiters\.com\/Wix2\/42">Dev &lt;Student&gt;</);
+});
+
 test('long reports split under 4096 chars', () => {
   const gaps = { top_skills: Array.from({ length: 30 }, () => ({ ...gap, why: 'ש'.repeat(500) })), weekly_task: 't' };
   const msgs = formatReport({ matchScore: 1, skills: [], gaps });

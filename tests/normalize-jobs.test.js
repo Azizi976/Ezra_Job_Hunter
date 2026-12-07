@@ -29,6 +29,13 @@ test('drops chip-design, quant and cyber-defense roles', () => {
   assert.deepEqual(normalizeJobs([{ company: 'A', ats: 'greenhouse', response }]).map((j) => j.title), ['Software Engineer']);
 });
 
+test('flags student positions; a non-software student role is not SWE', () => {
+  const titles = ['Algorithm Developer Student', 'Software Engineering Intern', 'Operations Analyst Student', 'Internal Tools Developer'];
+  const response = { jobs: titles.map((title) => ({ title, absolute_url: title, location: { name: 'Haifa' } })) };
+  assert.deepEqual(normalizeJobs([{ company: 'A', ats: 'greenhouse', response }]).map((j) => [j.title, j.isStudent]),
+    [['Algorithm Developer Student', true], ['Software Engineering Intern', true], ['Internal Tools Developer', false]]);
+});
+
 test('dedups against existing URLs and within the run', () => {
   const board = { company: 'A', ats: 'greenhouse', response: gh };
   assert.equal(normalizeJobs([board, board], ['u1']).length, 0);

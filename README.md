@@ -12,7 +12,7 @@ what I can actually prove on GitHub, and sends me a focused learning plan.
 Built for Place-IL AI Quest 1 (December 2026).
 
 ## What it does
-- Collects up to 10 new job postings a week from the public job boards of Israeli tech companies
+- Collects up to 10 new software job postings a week, student positions first, from the public job boards of Israeli tech companies
   (235 listed; Greenhouse, Lever, Ashby, SmartRecruiters), or any posting I send to a Telegram bot.
 - Extracts the required skills with Gemini (structured JSON output).
 - Scans my GitHub repos and labels every skill as **proven in code**, **claimed only** or **missing**.
@@ -82,7 +82,7 @@ The only value in `.env` is `WEBHOOK_URL`; every key goes into n8n credentials.
 | Your CV | the Notion CV page, as plain text |
 | Companies to track | the `Enabled` checkbox in the Notion Companies database |
 | Jobs per run, Gemini model | `maxJobs`, `geminiModel` in **Config** |
-| Target roles (default: student / junior software, Israel) | `nodes/normalize-jobs.js` |
+| Target roles (default: software in Israel, no senior titles, student positions first) | `nodes/normalize-jobs.js` |
 | Who the learning plan is written for (default: a CS student, in Hebrew) | `prompts/analyze-gaps.md` |
 
 After editing a file in `nodes/` or `prompts/`:

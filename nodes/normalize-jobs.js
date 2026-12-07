@@ -1,11 +1,12 @@
 // n8n Code node, "Run Once for All Items". One input item per board: { company, ats, response, existingUrls? }.
 // `response` = the HTTP body (Continue On Fail error items have no body and are skipped).
-// Output: one item per new Israel SWE job { title, company, url, description, location, isIsrael, source, needsDescription }.
+// Output: one item per new Israel SWE job { title, company, url, description, location, isIsrael, source, isStudent, needsDescription }.
 // Dedup: pass the URLs already in Notion Jobs as `existingUrls` on any item (or set EXISTING in the wrapper).
 
 const ISRAEL = /israel|tel[ -]?aviv|jerusalem|haifa|herzliya|ramat[ -]gan|petah[ -]tikva|petach|netanya|raanana|ra'anana|rehovot|rishon|beer[ -]sheva|be'er|kfar[ -]saba|hod[ -]hasharon|yokneam|modi'?in|holon|bnei[ -]brak|givatayim|rosh[ -]ha'?ayin|airport city|\bIL\b/i;
-// Target track: SWE, student/junior level.
-const SWE = /software|developer|engineer|backend|back-end|frontend|front-end|full[ -]?stack|student|intern\b|programmer|r&d/i;
+// Target track: SWE. Student positions come first (isStudent); a student title alone is not enough to count as SWE.
+const SWE = /software|developer|engineer|backend|back-end|frontend|front-end|full[ -]?stack|programmer|algorithm|r&d/i;
+const STUDENT = /\bstudents?\b|\binterns?\b|\binternship\b|סטודנט|מתמחה/i;
 const NOT_SWE = /senior|sr\.|staff|principal|lead\b|manager|director|\bvp\b|head of|architect|hardware|sales|support|devops|qa\b|test|data scientist|security researcher|mechanical|electrical|fpga|firmware|solution|physical design|verification|quantitative|cyber defen[cs]e|analog|\brtl\b|asic|\bvlsi\b|\bsoc\b|silicon|leader|expert|experienced|process management|dft|\bchip\b/i;
 
 const stripHtml = (html) => String(html ?? '')
@@ -39,7 +40,7 @@ function normalizeJobs(boards, existingUrls = []) {
       seen.add(j.url);
       jobs.push({
         title: j.title, company, url: j.url, description: j.description ?? '', location: j.location ?? '',
-        isIsrael, source: String(ats).toLowerCase(), needsDescription: !j.description,
+        isIsrael, isStudent: STUDENT.test(j.title), source: String(ats).toLowerCase(), needsDescription: !j.description,
       });
     }
   }

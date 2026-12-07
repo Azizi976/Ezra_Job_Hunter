@@ -27,7 +27,7 @@ Telegram Bot ──────────┘                                  
    using its `API URL` (batching + Continue On Fail; a failed board is skipped, not fatal).
 4. **Code: normalize-jobs.js** – per-ATS mapping to one format
    `{ title, company, url, description, location, isIsrael, source }`, Israel + track filter, dedup by URL.
-5. **Code: Limit New Jobs** – random sample of up to 10. SmartRecruiters jobs get one more request for the description.
+5. **Code: Limit New Jobs** – up to 10: student positions first (listed in the report), the rest a random sample. SmartRecruiters jobs get one more request for the description.
 6. **Loop: Gemini Extract** – prompt `prompts/extract-skills.md`, schema `schemas/extract-skills.schema.json`.
    One request every 6 seconds to respect free-tier rate limits; Retry On Fail. A failed extraction is not counted or saved.
 7. **Code: normalize-and-count.js** – alias map, weekly frequency per skill, required count. No LLM.

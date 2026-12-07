@@ -166,7 +166,7 @@ const out = $input.all().map((it, i) => {
 if (out.length) out[0].json.existingUrls = $('Existing Job URLs').first().json.urls;
 return out;`), 1540, 80);
   add(code('Normalize Jobs', read('nodes', 'normalize-jobs.js')), 1760, 80);
-  add(code('Limit New Jobs', "// Random sample of maxJobs new jobs, so the same big companies do not win every week.\nconst a = $input.all();\nfor (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }\nreturn a.slice(0, $('Config').first().json.maxJobs);"), 1980, 80);
+  add(code('Limit New Jobs', "// Student positions first; the other places are a random sample, so the same big companies do not win every week.\nconst a = $input.all();\nfor (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }\na.sort((x, y) => Number(y.json.isStudent) - Number(x.json.isStudent));\nreturn a.slice(0, $('Config').first().json.maxJobs);"), 1980, 80);
   add(ifBool('Needs Description?', '$json.needsDescription'), 2200, 80);
   add(http('Fetch Description', { url: '={{ $json.url }}' }, { onError: 'continueRegularOutput' }), 2420, 0);
   add(code('Add Description', `${stripHtmlFn}\nconst src = $('Needs Description?').all();\nreturn $input.all().map((it, i) => {\n  const j = src[it.pairedItem?.item ?? i].json;\n  const s = it.json.jobAd?.sections ?? {};\n  const d = [s.jobDescription, s.qualifications, s.additionalInformation].map((x) => strip(x?.text)).join('\\n');\n  return { json: { ...j, description: d, needsDescription: false } };\n});`), 2640, 0);
@@ -209,7 +209,7 @@ return [{ json: { body: { contents: [{ parts: [{ text: prompt }] }], generationC
   add(code('Parse Gaps', `const it = $input.first();\nlet gaps = { top_skills: [], weekly_task: '' };\ntry { gaps = ${GEMINI_TEXT}; } catch {}\nreturn [{ json: { gaps } }];`), x + 440, 300);
   add(code('Plan Notion Writes', PLAN_WRITES), x + 660, 300);
   add(http('Write to Notion', { method: '={{ $json.method }}', url: '={{ $json.url }}', ...NOTION, sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify($json.body) }}', options: { batching: { batch: { batchSize: 3, batchInterval: 1000 } } } }, { onError: 'continueRegularOutput' }), x + 880, 300);
-  add(code('Report Input', `const ev = $('Evidence Score').first().json;\nreturn [{ json: { matchScore: ev.matchScore, scoreDelta: ev.scoreDelta, jobCount: $('Normalize and Count').first().json.totalJobs, skills: ev.skills, gaps: $('Parse Gaps').first().json.gaps } }];`), x + 1100, 300);
+  add(code('Report Input', `const ev = $('Evidence Score').first().json;\nreturn [{ json: { matchScore: ev.matchScore, scoreDelta: ev.scoreDelta, jobCount: $('Normalize and Count').first().json.totalJobs, studentJobs: $('Limit New Jobs').all().map((i) => i.json).filter((j) => j.isStudent).map(({ title, company, url }) => ({ title, company, url })), skills: ev.skills, gaps: $('Parse Gaps').first().json.gaps } }];`), x + 1100, 300);
   add(code('Format Report', read('nodes', 'format-report.js')), x + 1320, 300);
   add(telegram('Send Telegram', "={{ $('Config').first().json.chatId }}", '={{ $json.text }}'), x + 1540, 300);
   chain(ctx.last, 'Build Gap Prompt', 'Gemini Analyze', 'Parse Gaps', 'Plan Notion Writes', 'Write to Notion', 'Report Input', 'Format Report', 'Send Telegram');

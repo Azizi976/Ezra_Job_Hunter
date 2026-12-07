@@ -1,5 +1,5 @@
 // n8n Code node, "Run Once for All Items". Telegram HTML report in Hebrew (masculine); tech names stay in English.
-// Input: one item { matchScore, scoreDelta, jobCount, skills (evidence-score output), gaps (Gemini analyze-gaps output) }.
+// Input: one item { matchScore, scoreDelta, jobCount, studentJobs [{ title, company, url }], skills (evidence-score output), gaps (Gemini analyze-gaps output) }.
 // Output: one item per Telegram message, each { text } <= 4096 chars. Feed "Send Message" with parse mode HTML.
 
 const LIMIT = 4096;
@@ -23,6 +23,9 @@ function gapBlock(gap, i) {
   return lines.join('\n');
 }
 
+// SmartRecruiters jobs carry the API address; link to the public posting instead.
+const jobUrl = (url) => String(url ?? '').replace(/^https:\/\/api\.smartrecruiters\.com\/v1\/companies\/([^/]+)\/postings\//, 'https://jobs.smartrecruiters.com/$1/');
+
 // Pack blocks into messages without cutting a block, unless one block alone exceeds the limit.
 function pack(blocks) {
   const messages = [];
@@ -39,13 +42,17 @@ function pack(blocks) {
   return messages;
 }
 
-function formatReport({ matchScore, scoreDelta, jobCount, skills = [], gaps = {} } = {}) {
+function formatReport({ matchScore, scoreDelta, jobCount, studentJobs = [], skills = [], gaps = {} } = {}) {
   const delta = typeof scoreDelta === 'number' && scoreDelta !== 0 ? ` (${scoreDelta > 0 ? '+' : ''}${scoreDelta} מהשבוע שעבר)` : '';
   const head = [
     '<b>📊 דוח שבועי – Skill Analyzer</b>',
     `ציון התאמה: <b>${matchScore ?? '–'}%</b>${delta}`,
     jobCount != null ? `נותחו ${jobCount} משרות חדשות` : '',
   ].filter(Boolean).join('\n');
+
+  const students = studentJobs.length
+    ? [`<b>🎓 משרות סטודנט חדשות</b>\n${studentJobs.map((j) => `• ${link(j.title, jobUrl(j.url))} – ${esc(j.company)}`).join('\n')}`]
+    : [];
 
   const top = [...skills].sort((a, b) => b.count - a.count).slice(0, 15);
   const skillsBlock = top.length
@@ -55,7 +62,7 @@ function formatReport({ matchScore, scoreDelta, jobCount, skills = [], gaps = {}
   const gapBlocks = (gaps.top_skills ?? []).map(gapBlock);
   const task = gaps.weekly_task ? [`<b>🎯 משימה לשבוע</b>\n${esc(gaps.weekly_task)}`] : [];
 
-  return pack([head, skillsBlock, ...gapBlocks, ...task]).map((text) => ({ text }));
+  return pack([head, ...students, skillsBlock, ...gapBlocks, ...task]).map((text) => ({ text }));
 }
 
 // --- n8n wrapper ---

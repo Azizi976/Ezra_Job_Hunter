@@ -1,6 +1,8 @@
 # Ezra Job Hunter
 
-https://github.com/user-attachments/assets/d638f093-2170-478d-9c12-a07d3eb4a208
+
+https://github.com/user-attachments/assets/d21f2cb4-4dc8-46ff-9a19-c48b5ac3d86a
+
 
 An n8n automation that reads the job market for me every week, checks what it asks for against
 what I can actually prove on GitHub, and sends me a focused learning plan.

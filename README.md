@@ -1,7 +1,7 @@
 # Ezra Job Hunter
 
 
-https://github.com/user-attachments/assets/d21f2cb4-4dc8-46ff-9a19-c48b5ac3d86a
+https://github.com/user-attachments/assets/5ca7bdec-b92c-49d6-aca5-bb20e2b183d3
 
 
 **Website:** https://ezra-job-hunter.vercel.app

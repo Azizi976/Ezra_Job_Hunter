@@ -4,7 +4,7 @@
 // Dedup: pass the URLs already in Notion Jobs as `existingUrls` on any item (or set EXISTING in the wrapper).
 
 const ISRAEL = /israel|tel[ -]?aviv|jerusalem|haifa|herzliya|ramat[ -]gan|petah[ -]tikva|petach|netanya|raanana|ra'anana|rehovot|rishon|beer[ -]sheva|be'er|kfar[ -]saba|hod[ -]hasharon|yokneam|modi'?in|holon|bnei[ -]brak|givatayim|rosh[ -]ha'?ayin|airport city|\bIL\b/i;
-// Target track: SWE, student/junior level (memory: target-track-swe).
+// Target track: SWE, student/junior level.
 const SWE = /software|developer|engineer|backend|back-end|frontend|front-end|full[ -]?stack|student|intern\b|programmer|r&d/i;
 const NOT_SWE = /senior|sr\.|staff|principal|lead\b|manager|director|\bvp\b|head of|architect|hardware|sales|support|devops|qa\b|test|data scientist|security researcher|mechanical|electrical|fpga|firmware|solution|physical design|verification|quantitative|cyber defen[cs]e|analog|\brtl\b|asic|\bvlsi\b|\bsoc\b|silicon|leader|expert|experienced|process management|dft|\bchip\b/i;
 

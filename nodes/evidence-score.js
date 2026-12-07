@@ -7,7 +7,7 @@ const aliasTools = typeof skillTerms === 'function'
 
 const WEIGHTS = { proven: 1, claimed: 0.5, missing: 0 };
 // Everyday English words: matched only as the exactly-cased canonical name, never through an alias.
-// ponytail: a sentence starting with "Go" or "Excel" still matches; tighten if a real CV trips it.
+// Known limit: a sentence starting with "Go" or "Excel" still matches; tighten if a real CV trips it.
 const AMBIGUOUS = ['go', 'rest', 'node', 'spark', 'excel', 'express'];
 
 const keyOf = (name) => aliasTools.canon(name).toLowerCase();

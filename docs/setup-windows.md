@@ -35,6 +35,8 @@ Create the four databases in [notion-schema.md](notion-schema.md) (Companies is 
 Every `cloudflared` restart gives a new URL: update `.env`, run `docker compose up -d` again, then deactivate
 and reactivate `instant-job-check` so the Telegram webhook re-registers.
 
+Bot not answering? The quick tunnel can expire even while `cloudflared` is still running. Restart it as above.
+
 ## Changing code
 `workflows/*.json` are generated from `nodes/`, `prompts/` and `schemas/`. After a change run
 `node tools/build-workflows.js` and `node --test tests/*.test.js`, then import again.

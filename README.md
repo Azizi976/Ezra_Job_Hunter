@@ -17,11 +17,19 @@ Built for Place-IL AI Quest 1 (December 2026).
 - Sends a weekly report in Hebrew: top 3 skills to work on, a mini syllabus, a portfolio project idea and one task.
 
 ## How it works
-```
-Job boards ─► filter + dedup ─┐
-                              ├─► Gemini: extract skills ─► count ─► GitHub + CV evidence ─► score
-Telegram: one job ────────────┘                                                              │
-                                              Notion + Telegram ◄─ Gemini: learning plan ◄───┘
+```mermaid
+flowchart LR
+    A[Company job boards] --> B[Israel + role filter<br>dedup]
+    T[Telegram: one job] --> C
+    B --> C[Gemini<br>extract skills]
+    C --> D[Normalize<br>and count]
+    G[GitHub repos] --> E
+    V[CV + completed skills] --> E
+    D --> E[Evidence match<br>and score]
+    E --> F[Gemini<br>learning plan]
+    F --> N[(Notion)]
+    F --> R[Telegram report]
+    E --> I[Telegram<br>instant reply]
 ```
 
 | Workflow | Role |
@@ -61,7 +69,7 @@ About git:
 
 ### 2. Set it up
 Follow [docs/setup-windows.md](docs/setup-windows.md): tunnel, n8n, Notion databases, credentials, import.
-Only `WEBHOOK_URL` in `.env` is required; the other values there are optional notes for your own scripts.
+The only value in `.env` is `WEBHOOK_URL`; every key goes into n8n credentials.
 
 ### 3. Make it yours
 | What | Where |

@@ -32,7 +32,7 @@ function pack(blocks) {
       messages.push(current);
       current = '';
     }
-    // ponytail: a single block over the limit is cut mid-text; may split an HTML tag, shorten the block upstream if seen.
+    // Known limit: a single block over the limit is cut mid-text; may split an HTML tag, shorten the block upstream if seen.
     current = current ? `${current}\n\n${block}` : block.slice(0, LIMIT);
   }
   if (current) messages.push(current);
